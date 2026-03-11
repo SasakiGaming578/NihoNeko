@@ -1,0 +1,3226 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NihoNeko - Aprende Japonés</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Nunito', 'Noto Sans JP', sans-serif; }
+    .sakura-bg {
+      background: linear-gradient(135deg, #ffeef8 0%, #fff5f8 25%, #f8f0ff 50%, #fff0f5 75%, #ffe8f5 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 182, 193, 0.3);
+    }
+    .neko-gradient {
+      background: linear-gradient(135deg, #ff6b9d 0%, #c44569 50%, #ff8a80 100%);
+    }
+    .char-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .char-card:hover {
+      transform: translateY(-8px) scale(1.05);
+      box-shadow: 0 20px 40px rgba(255, 107, 157, 0.3);
+    }
+    .char-card:active {
+      transform: scale(0.95);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+    }
+    .game-card {
+      transition: all 0.4s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-5px);
+    }
+    .game-card.flipped {
+      transform: rotateY(180deg);
+    }
+    .game-card.matched {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .message-bubble {
+      animation: fadeInUp 0.3s ease;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 157, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(255, 107, 157, 0.6); }
+    }
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      ring: 2px solid #ff6b9d;
+    }
+    .avatar-ring {
+      background: linear-gradient(135deg, #ff6b9d, #c44569, #ff8a80, #ff6b9d);
+      background-size: 300% 300%;
+      animation: gradient-rotate 3s ease infinite;
+    }
+    @keyframes gradient-rotate {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+  </style>
+  <style>
+    body { box-sizing: border-box; }
+  </style>
+ </head>
+ <body class="h-full sakura-bg overflow-auto">
+  <div id="app" class="min-h-full w-full"><!-- Auth Screen -->
+   <div id="auth-screen" class="min-h-full flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-8 w-full max-w-md shadow-2xl">
+     <div class="text-center mb-8">
+      <div class="text-6xl mb-4 float-animation">
+       🐱
+      </div>
+      <h1 id="main-title" class="text-4xl font-extrabold bg-clip-text text-transparent neko-gradient bg-gradient-to-r from-pink-500 to-rose-500">NihoNeko</h1>
+      <p id="main-welcome" class="text-gray-600 mt-2">¡Aprende japonés de forma divertida!</p>
+     </div><!-- Login Form -->
+     <div id="login-form">
+      <div class="space-y-4">
+       <div><label class="block text-sm font-semibold text-gray-700 mb-1">Usuario</label> <input type="text" id="login-username" placeholder="Tu nombre de usuario" class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all">
+       </div>
+       <div><label class="block text-sm font-semibold text-gray-700 mb-1">Contraseña</label> <input type="password" id="login-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all">
+       </div><button onclick="handleLogin()" class="w-full py-3 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg"> Iniciar Sesión 🌸 </button>
+      </div>
+      <p class="text-center mt-4 text-gray-600">¿No tienes cuenta? <button onclick="showRegister()" class="text-pink-500 font-bold hover:underline">Regístrate</button></p>
+     </div><!-- Register Form -->
+     <div id="register-form" class="hidden">
+      <div class="space-y-4">
+       <div><label class="block text-sm font-semibold text-gray-700 mb-1">Usuario</label> <input type="text" id="reg-username" placeholder="Elige un nombre único" class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all">
+       </div>
+       <div><label class="block text-sm font-semibold text-gray-700 mb-1">Email</label> <input type="email" id="reg-email" placeholder="tu@email.com" class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all">
+       </div>
+       <div><label class="block text-sm font-semibold text-gray-700 mb-1">Contraseña</label> <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all">
+       </div>
+       <div><label class="block text-sm font-semibold text-gray-700 mb-1">Nombre Completo</label> <input type="text" id="reg-fullname" placeholder="Tu nombre completo" class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all">
+       </div>
+       <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">Edad</label> <input type="number" id="reg-age" placeholder="18" class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all" min="1" max="120">
+        </div>
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">Género</label> <select id="reg-gender" class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all"> <option value="">Selecciona género</option> <option value="male">Masculino</option> <option value="female">Femenino</option> <option value="other">Otro</option> <option value="prefer">Prefiero no decir</option> </select>
+        </div>
+       </div>
+       <div><label class="block text-sm font-semibold text-gray-700 mb-1">País</label> <select id="reg-country" class="w-full px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all"> <option value="">Selecciona tu país</option> <option value="Argentina">Argentina</option> <option value="Belice">Belice</option> <option value="Bolivia">Bolivia</option> <option value="Brasil">Brasil</option> <option value="Canadá">Canadá</option> <option value="Chile">Chile</option> <option value="Colombia">Colombia</option> <option value="Costa Rica">Costa Rica</option> <option value="Cuba">Cuba</option> <option value="Ecuador">Ecuador</option> <option value="El Salvador">El Salvador</option> <option value="España">España</option> <option value="Estados Unidos">Estados Unidos</option> <option value="Guatemala">Guatemala</option> <option value="Guyana">Guyana</option> <option value="Haití">Haití</option> <option value="Honduras">Honduras</option> <option value="Jamaica">Jamaica</option> <option value="México">México</option> <option value="Nicaragua">Nicaragua</option> <option value="Panamá">Panamá</option> <option value="Paraguay">Paraguay</option> <option value="Perú">Perú</option> <option value="República Dominicana">República Dominicana</option> <option value="Surinam">Surinam</option> <option value="Trinidad y Tobago">Trinidad y Tobago</option> <option value="Uruguay">Uruguay</option> <option value="Venezuela">Venezuela</option> <option value="Alemania">Alemania</option> <option value="Albania">Albania</option> <option value="Andorra">Andorra</option> <option value="Austria">Austria</option> <option value="Bélgica">Bélgica</option> <option value="Bielorrusia">Bielorrusia</option> <option value="Bosnia">Bosnia</option> <option value="Bulgaria">Bulgaria</option> <option value="Croacia">Croacia</option> <option value="Dinamarca">Dinamarca</option> <option value="Eslovaquia">Eslovaquia</option> <option value="Eslovenia">Eslovenia</option> <option value="Estonia">Estonia</option> <option value="Finlandia">Finlandia</option> <option value="Francia">Francia</option> <option value="Grecia">Grecia</option> <option value="Hungría">Hungría</option> <option value="Irlanda">Irlanda</option> <option value="Islandia">Islandia</option> <option value="Italia">Italia</option> <option value="Letonia">Letonia</option> <option value="Liechtenstein">Liechtenstein</option> <option value="Lituania">Lituania</option> <option value="Luxemburgo">Luxemburgo</option> <option value="Malta">Malta</option> <option value="Moldavia">Moldavia</option> <option value="Mónaco">Mónaco</option> <option value="Montenegro">Montenegro</option> <option value="Noruega">Noruega</option> <option value="Países Bajos">Países Bajos</option> <option value="Polonia">Polonia</option> <option value="Portugal">Portugal</option> <option value="Reino Unido">Reino Unido</option> <option value="República Checa">República Checa</option> <option value="Rumania">Rumania</option> <option value="Rusia">Rusia</option> <option value="San Marino">San Marino</option> <option value="Serbia">Serbia</option> <option value="Suecia">Suecia</option> <option value="Suiza">Suiza</option> <option value="Ucrania">Ucrania</option> <option value="Afganistán">Afganistán</option> <option value="Arabia Saudita">Arabia Saudita</option> <option value="Bahréin">Bahréin</option> <option value="Bangladés">Bangladés</option> <option value="Bután">Bután</option> <option value="Brunéi">Brunéi</option> <option value="Camboya">Camboya</option> <option value="Catar">Catar</option> <option value="China">China</option> <option value="Corea del Norte">Corea del Norte</option> <option value="Corea del Sur">Corea del Sur</option> <option value="Emiratos Árabes">Emiratos Árabes</option> <option value="Filipinas">Filipinas</option> <option value="Hong Kong">Hong Kong</option> <option value="India">India</option> <option value="Indonesia">Indonesia</option> <option value="Irak">Irak</option> <option value="Irán">Irán</option> <option value="Israel">Israel</option> <option value="Japón">Japón</option> <option value="Jordania">Jordania</option> <option value="Kazajistán">Kazajistán</option> <option value="Kirguistán">Kirguistán</option> <option value="Kuwait">Kuwait</option> <option value="Laos">Laos</option> <option value="Líbano">Líbano</option> <option value="Malasia">Malasia</option> <option value="Maldivas">Maldivas</option> <option value="Mongolia">Mongolia</option> <option value="Myanmar">Myanmar</option> <option value="Nepal">Nepal</option> <option value="Omán">Omán</option> <option value="Pakistán">Pakistán</option> <option value="Palestina">Palestina</option> <option value="Singapur">Singapur</option> <option value="Siria">Siria</option> <option value="Sri Lanka">Sri Lanka</option> <option value="Tailandia">Tailandia</option> <option value="Taiwán">Taiwán</option> <option value="Tayikistán">Tayikistán</option> <option value="Timor Oriental">Timor Oriental</option> <option value="Turkmenistán">Turkmenistán</option> <option value="Turquía">Turquía</option> <option value="Uzbekistán">Uzbekistán</option> <option value="Vietnam">Vietnam</option> <option value="Yemen">Yemen</option> <option value="Angola">Angola</option> <option value="Argelia">Argelia</option> <option value="Benín">Benín</option> <option value="Botsuana">Botsuana</option> <option value="Burkina Faso">Burkina Faso</option> <option value="Burundi">Burundi</option> <option value="Camerún">Camerún</option> <option value="Cabo Verde">Cabo Verde</option> <option value="Chad">Chad</option> <option value="Comoras">Comoras</option> <option value="Congo">Congo</option> <option value="Costa de Marfil">Costa de Marfil</option> <option value="Djibouti">Djibouti</option> <option value="Egipto">Egipto</option> <option value="Eritrea">Eritrea</option> <option value="Essuatini">Essuatini</option> <option value="Etiopía">Etiopía</option> <option value="Gabón">Gabón</option> <option value="Gambia">Gambia</option> <option value="Ghana">Ghana</option> <option value="Guinea">Guinea</option> <option value="Guinea Ecuatorial">Guinea Ecuatorial</option> <option value="Guinea-Bisáu">Guinea-Bisáu</option> <option value="Kenia">Kenia</option> <option value="Lesotho">Lesotho</option> <option value="Liberia">Liberia</option> <option value="Libia">Libia</option> <option value="Madagascar">Madagascar</option> <option value="Malawi">Malawi</option> <option value="Malí">Malí</option> <option value="Marruecos">Marruecos</option> <option value="Mauricio">Mauricio</option> <option value="Mauritania">Mauritania</option> <option value="Mayotte">Mayotte</option> <option value="Mozambique">Mozambique</option> <option value="Namibia">Namibia</option> <option value="Níger">Níger</option> <option value="Nigeria">Nigeria</option> <option value="República Centroafricana">República Centroafricana</option> <option value="República Democrática del Congo">República Democrática del Congo</option> <option value="Reunión">Reunión</option> <option value="Ruanda">Ruanda</option> <option value="Sahara Occidental">Sahara Occidental</option> <option value="Santa Elena">Santa Helena</option> <option value="Santo Tomé y Príncipe">Santo Tomé y Príncipe</option> <option value="Senegal">Senegal</option> <option value="Seychelles">Seychelles</option> <option value="Sierra Leona">Sierra Leona</option> <option value="Somalia">Somalia</option> <option value="Sudáfrica">Sudáfrica</option> <option value="Sudán">Sudán</option> <option value="Sudán del Sur">Sudán del Sur</option> <option value="Tanzania">Tanzania</option> <option value="Toga">Toga</option> <option value="Túnez">Túnez</option> <option value="Uganda">Uganda</option> <option value="Zambia">Zambia</option> <option value="Zimbabue">Zimbabue</option> <option value="Australia">Australia</option> <option value="Fiyi">Fiyi</option> <option value="Islas Cook">Islas Cook</option> <option value="Islas Marshall">Islas Marshall</option> <option value="Islas Salomón">Islas Salomón</option> <option value="Kiribati">Kiribati</option> <option value="Micronesia">Micronesia</option> <option value="Nauru">Nauru</option> <option value="Nueva Zelanda">Nueva Zelanda</option> <option value="Palaos">Palaos</option> <option value="Papúa Nueva Guinea">Papúa Nueva Guinea</option> <option value="Samoa">Samoa</option> <option value="Samoa Americana">Samoa Americana</option> <option value="Tonga">Tonga</option> <option value="Tuvalu">Tuvalu</option> <option value="Vanuatu">Vanuatu</option> </select>
+       </div>
+       <div><label class="block text-sm font-semibold text-gray-700 mb-1">Avatar - Selecciona tu emoji favorito</label>
+        <div class="flex gap-2 flex-wrap"><button onclick="selectAvatar('🐱')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🐱</button> <button onclick="selectAvatar('🐰')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🐰</button> <button onclick="selectAvatar('🦊')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🦊</button> <button onclick="selectAvatar('🐼')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🐼</button> <button onclick="selectAvatar('🐸')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🐸</button> <button onclick="selectAvatar('🦄')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🦄</button> <button onclick="selectAvatar('🐯')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🐯</button> <button onclick="selectAvatar('🐻')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🐻</button> <button onclick="selectAvatar('🦁')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🦁</button> <button onclick="selectAvatar('🐨')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🐨</button> <button onclick="selectAvatar('🐷')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🐷</button> <button onclick="selectAvatar('🐸')" class="avatar-option text-3xl p-2 rounded-xl border-2 border-pink-200 hover:border-pink-400 transition-all">🦆</button>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">Avatar seleccionado: <span id="selected-avatar">🐱</span></p>
+       </div><button onclick="handleRegister()" class="w-full py-3 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg"> Crear Cuenta 🎌 </button>
+      </div>
+      <p class="text-center mt-4 text-gray-600">¿Ya tienes cuenta? <button onclick="showLogin()" class="text-pink-500 font-bold hover:underline">Inicia sesión</button></p>
+     </div>
+     <div id="auth-message" class="mt-4 text-center hidden"></div>
+    </div>
+   </div><!-- Main App -->
+   <div id="main-app" class="hidden min-h-full flex flex-col"><!-- Header -->
+    <header class="glass-card shadow-lg sticky top-0 z-50">
+     <div class="max-w-7xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between">
+       <div class="flex items-center gap-3"><span class="text-3xl">🐱</span>
+        <h1 id="app-title" class="text-2xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-pink-500 to-rose-500">NihoNeko</h1>
+       </div>
+       <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 bg-pink-100 px-3 py-1 rounded-full"><span>⭐</span> <span id="user-score" class="font-bold text-pink-600">0</span>
+        </div><button onclick="openFriendRequests()" class="relative hover:opacity-80 transition-all" title="Solicitudes de amistad"> <span class="text-2xl">👥</span> <span id="request-badge" class="hidden absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span> </button> <button onclick="openProfileModal()" id="user-profile" class="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-all">
+         <div class="avatar-ring p-0.5 rounded-full">
+          <div class="bg-white rounded-full p-1"><span id="user-avatar" class="text-2xl">🐱</span>
+          </div>
+         </div><span id="user-name" class="font-semibold text-gray-700 hidden sm:block">Usuario</span> </button><button onclick="logout()" class="text-gray-500 hover:text-pink-500 transition-all" title="Cerrar sesión">
+         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+         </svg></button>
+       </div>
+      </div>
+     </div>
+    </header><!-- Friend Requests Modal -->
+    <div id="friend-requests-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+     <div class="glass-card rounded-3xl p-8 w-full max-w-2xl shadow-2xl my-8">
+      <div class="flex justify-between items-center mb-6">
+       <h2 class="text-3xl font-bold text-gray-800">Solicitudes de Amistad 👥</h2><button onclick="closeFriendRequests()" class="text-gray-500 hover:text-pink-500 text-2xl">✕</button>
+      </div>
+      <div id="friend-requests-list" class="space-y-3 max-h-[500px] overflow-y-auto">
+       <p class="text-gray-500 text-center py-4">No tienes solicitudes pendientes</p>
+      </div>
+     </div>
+    </div><!-- Profile Modal -->
+    <div id="profile-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+     <div class="glass-card rounded-3xl p-8 w-full max-w-2xl shadow-2xl my-8">
+      <div class="flex justify-between items-center mb-6">
+       <h2 class="text-3xl font-bold text-gray-800">Mi Perfil 👤</h2><button onclick="closeProfileModal()" class="text-gray-500 hover:text-pink-500 text-2xl">✕</button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6"><!-- Profile Picture Section -->
+       <div class="flex flex-col items-center">
+        <div class="avatar-ring p-1 rounded-full mb-4">
+         <div class="bg-white rounded-full p-4"><span id="profile-avatar" class="text-8xl block">🐱</span>
+         </div>
+        </div><label class="block text-sm font-semibold text-gray-700 mb-2">Foto de Perfil</label> <input type="file" id="profile-image" accept="image/*" class="hidden"> <button onclick="document.getElementById('profile-image').click()" class="px-4 py-2 bg-pink-500 text-white rounded-xl hover:bg-pink-600 transition-all font-semibold mb-2"> 📷 Cargar Foto </button>
+        <p class="text-xs text-gray-500 text-center">Máx. 5MB (JPG, PNG)</p>
+        <div id="profile-image-preview" class="mt-4 w-full"></div>
+        <div class="mt-4 p-3 bg-pink-50 rounded-xl w-full text-center">
+         <p class="text-xs text-gray-600 mb-1">Tu ID de usuario</p>
+         <p class="text-sm font-bold text-pink-600 break-all" id="profile-user-id">-</p><button onclick="copyUserId()" class="mt-2 text-xs px-3 py-1 bg-pink-200 text-pink-700 rounded hover:bg-pink-300 transition-all">📋 Copiar ID</button>
+        </div>
+       </div><!-- Profile Info Section -->
+       <div class="space-y-4">
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">Usuario</label> <input type="text" id="profile-username" readonly class="w-full px-4 py-2 bg-gray-100 rounded-xl border-2 border-gray-200 text-gray-600" disabled>
+        </div>
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">Nombre Completo</label> <input type="text" id="profile-fullname" class="w-full px-4 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+         <div><label class="block text-sm font-semibold text-gray-700 mb-1">Edad</label> <input type="number" id="profile-age" class="w-full px-4 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all" min="1" max="120">
+         </div>
+         <div><label class="block text-sm font-semibold text-gray-700 mb-1">Género</label> <select id="profile-gender" class="w-full px-4 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all"> <option value="">Selecciona género</option> <option value="male">Masculino</option> <option value="female">Femenino</option> <option value="other">Otro</option> <option value="prefer">Prefiero no decir</option> </select>
+         </div>
+        </div>
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">País</label> <input type="text" id="profile-country" class="w-full px-4 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all">
+        </div>
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">Bio/Descripción</label> <textarea id="profile-bio" placeholder="Cuéntanos sobre ti..." class="w-full px-4 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all h-20 resize-none"></textarea>
+        </div>
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">Email</label> <input type="email" id="profile-email" readonly class="w-full px-4 py-2 bg-gray-100 rounded-xl border-2 border-gray-200 text-gray-600" disabled>
+        </div>
+        <div class="pt-4 border-t border-pink-100">
+         <p class="text-xs text-gray-500 mb-2">Puntuación Total: <span id="profile-score" class="font-bold text-pink-600">0</span> ⭐</p>
+         <p class="text-xs text-gray-500">Miembro desde: <span id="profile-date" class="font-semibold">N/A</span></p>
+        </div>
+       </div>
+      </div>
+      <div class="flex gap-3 mt-8 pt-6 border-t border-pink-100"><button onclick="saveProfile()" class="flex-1 py-3 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all"> 💾 Guardar Cambios </button> <button onclick="closeProfileModal()" class="flex-1 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition-all"> Cancelar </button>
+      </div>
+      <div id="profile-message" class="mt-4 hidden text-center p-3 rounded-xl"></div>
+     </div>
+    </div><!-- Navigation Tabs -->
+    <nav class="bg-white/50 backdrop-blur-sm border-b border-pink-100 overflow-x-auto scrollbar-hide">
+     <div class="max-w-7xl mx-auto px-4">
+      <div class="flex gap-2 py-3 min-w-max"><button onclick="switchTab('hiragana')" class="tab-btn px-4 py-2 rounded-xl font-semibold text-gray-600 hover:bg-pink-100 transition-all active" data-tab="hiragana"> 🌸 Hiragana </button> <button onclick="switchTab('katakana')" class="tab-btn px-4 py-2 rounded-xl font-semibold text-gray-600 hover:bg-pink-100 transition-all" data-tab="katakana"> ⚡ Katakana </button> <button onclick="switchTab('kanji')" class="tab-btn px-4 py-2 rounded-xl font-semibold text-gray-600 hover:bg-pink-100 transition-all" data-tab="kanji"> 📚 Kanji </button> <button onclick="switchTab('games')" class="tab-btn px-4 py-2 rounded-xl font-semibold text-gray-600 hover:bg-pink-100 transition-all" data-tab="games"> 🎮 Juegos </button> <button onclick="switchTab('dictionary')" class="tab-btn px-4 py-2 rounded-xl font-semibold text-gray-600 hover:bg-pink-100 transition-all" data-tab="dictionary"> 📖 Diccionario </button> <button onclick="switchTab('friends')" class="tab-btn px-4 py-2 rounded-xl font-semibold text-gray-600 hover:bg-pink-100 transition-all" data-tab="friends"> 👥 Amigos </button> <button onclick="switchTab('chat')" class="tab-btn px-4 py-2 rounded-xl font-semibold text-gray-600 hover:bg-pink-100 transition-all" data-tab="chat"> 💬 Nekotina </button>
+      </div>
+     </div>
+    </nav><!-- Main Content -->
+    <main class="flex-1 overflow-auto">
+     <div class="max-w-7xl mx-auto px-4 py-6"><!-- Hiragana Tab -->
+      <section id="tab-hiragana" class="tab-content">
+       <div class="glass-card rounded-2xl p-6 mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">ひらがな Hiragana</h2>
+        <p class="text-gray-600">El alfabeto básico japonés. Haz clic en cada carácter para escuchar su pronunciación.</p>
+       </div>
+       <div id="hiragana-grid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-3"></div>
+      </section><!-- Katakana Tab -->
+      <section id="tab-katakana" class="tab-content hidden">
+       <div class="glass-card rounded-2xl p-6 mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">カタカナ Katakana</h2>
+        <p class="text-gray-600">Usado para palabras extranjeras y onomatopeyas. Haz clic para escuchar.</p>
+       </div>
+       <div id="katakana-grid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-3"></div>
+      </section><!-- Kanji Tab -->
+      <section id="tab-kanji" class="tab-content hidden">
+       <div class="glass-card rounded-2xl p-6 mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">漢字 Kanji</h2>
+        <p class="text-gray-600">Caracteres chinos adaptados. Cada uno tiene significado propio.</p>
+       </div>
+       <div id="kanji-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+      </section><!-- Games Tab -->
+      <section id="tab-games" class="tab-content hidden">
+       <div class="glass-card rounded-2xl p-6 mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">🎮 Centro de Juegos</h2>
+        <p class="text-gray-600">¡Aprende jugando! Gana puntos y compite con amigos.</p>
+       </div>
+       <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div onclick="startGame('memory')" class="glass-card rounded-2xl p-6 cursor-pointer hover:shadow-xl transition-all game-card">
+         <div class="text-4xl mb-3">
+          🧠
+         </div>
+         <h3 class="text-xl font-bold text-gray-800">Memoria</h3>
+         <p class="text-gray-600 text-sm">Encuentra los pares de hiragana</p>
+        </div>
+        <div onclick="startGame('quiz')" class="glass-card rounded-2xl p-6 cursor-pointer hover:shadow-xl transition-all game-card">
+         <div class="text-4xl mb-3">
+          ❓
+         </div>
+         <h3 class="text-xl font-bold text-gray-800">Quiz Rápido</h3>
+         <p class="text-gray-600 text-sm">Responde correctamente</p>
+        </div>
+        <div onclick="startGame('match')" class="glass-card rounded-2xl p-6 cursor-pointer hover:shadow-xl transition-all game-card">
+         <div class="text-4xl mb-3">
+          🔗
+         </div>
+         <h3 class="text-xl font-bold text-gray-800">Combinación</h3>
+         <p class="text-gray-600 text-sm">Une hiragana con romaji</p>
+        </div>
+        <div onclick="startGame('listening')" class="glass-card rounded-2xl p-6 cursor-pointer hover:shadow-xl transition-all game-card">
+         <div class="text-4xl mb-3">
+          👂
+         </div>
+         <h3 class="text-xl font-bold text-gray-800">Escucha</h3>
+         <p class="text-gray-600 text-sm">Identifica el sonido</p>
+        </div>
+        <div onclick="startGame('speed')" class="glass-card rounded-2xl p-6 cursor-pointer hover:shadow-xl transition-all game-card">
+         <div class="text-4xl mb-3">
+          ⚡
+         </div>
+         <h3 class="text-xl font-bold text-gray-800">Velocidad</h3>
+         <p class="text-gray-600 text-sm">¿Qué tan rápido eres?</p>
+        </div>
+        <div onclick="startGame('write')" class="glass-card rounded-2xl p-6 cursor-pointer hover:shadow-xl transition-all game-card">
+         <div class="text-4xl mb-3">
+          ✍️
+         </div>
+         <h3 class="text-xl font-bold text-gray-800">Escritura</h3>
+         <p class="text-gray-600 text-sm">Practica escribiendo</p>
+        </div>
+       </div><!-- Game Area -->
+       <div id="game-area" class="hidden">
+        <div class="glass-card rounded-2xl p-6">
+         <div class="flex justify-between items-center mb-4">
+          <h3 id="game-title" class="text-xl font-bold text-gray-800">Juego</h3>
+          <div class="flex items-center gap-4"><span class="bg-pink-100 px-3 py-1 rounded-full text-pink-600 font-bold"> Puntos: <span id="game-score">0</span> </span> <button onclick="closeGame()" class="text-gray-500 hover:text-pink-500">✕</button>
+          </div>
+         </div>
+         <div id="game-content" class="min-h-[300px]"></div>
+        </div>
+       </div>
+      </section><!-- Dictionary Tab -->
+      <section id="tab-dictionary" class="tab-content hidden">
+       <div class="glass-card rounded-2xl p-6 mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">📖 Diccionario Japonés</h2>
+        <div class="relative"><input type="text" id="dict-search" placeholder="Buscar palabra..." class="w-full px-4 py-3 pl-12 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all"> <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+        </div>
+       </div>
+       <div class="grid gap-4">
+        <div class="glass-card rounded-xl p-4 mb-2">
+         <h3 class="font-bold text-pink-500 mb-2">📝 Categorías</h3>
+         <div class="flex flex-wrap gap-2"><button onclick="filterDict('all')" class="dict-filter px-3 py-1 bg-pink-500 text-white rounded-full text-sm font-semibold">Todas</button> <button onclick="filterDict('greetings')" class="dict-filter px-3 py-1 bg-pink-100 text-pink-600 rounded-full text-sm font-semibold hover:bg-pink-200">Saludos</button> <button onclick="filterDict('numbers')" class="dict-filter px-3 py-1 bg-pink-100 text-pink-600 rounded-full text-sm font-semibold hover:bg-pink-200">Números</button> <button onclick="filterDict('colors')" class="dict-filter px-3 py-1 bg-pink-100 text-pink-600 rounded-full text-sm font-semibold hover:bg-pink-200">Colores</button> <button onclick="filterDict('animals')" class="dict-filter px-3 py-1 bg-pink-100 text-pink-600 rounded-full text-sm font-semibold hover:bg-pink-200">Animales</button> <button onclick="filterDict('food')" class="dict-filter px-3 py-1 bg-pink-100 text-pink-600 rounded-full text-sm font-semibold hover:bg-pink-200">Comida</button> <button onclick="filterDict('family')" class="dict-filter px-3 py-1 bg-pink-100 text-pink-600 rounded-full text-sm font-semibold hover:bg-pink-200">Familia</button> <button onclick="filterDict('time')" class="dict-filter px-3 py-1 bg-pink-100 text-pink-600 rounded-full text-sm font-semibold hover:bg-pink-200">Tiempo</button> <button onclick="filterDict('verbs')" class="dict-filter px-3 py-1 bg-pink-100 text-pink-600 rounded-full text-sm font-semibold hover:bg-pink-200">Verbos</button>
+         </div>
+        </div>
+        <div id="dict-results" class="grid gap-3"></div>
+       </div>
+      </section><!-- Friends Tab -->
+      <section id="tab-friends" class="tab-content hidden">
+       <div class="glass-card rounded-2xl p-6 mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">👥 Amigos</h2>
+        <p class="text-gray-600">Conecta con otros estudiantes de japonés</p>
+       </div>
+       <div class="grid lg:grid-cols-2 gap-6"><!-- Add Friend / Send Challenge -->
+        <div class="glass-card rounded-2xl p-6">
+         <div class="flex gap-2 mb-4"><button onclick="switchFriendsMode('add')" class="flex-1 px-4 py-2 rounded-xl font-bold transition-all friends-mode-btn bg-pink-500 text-white" data-mode="add"> ➕ Agregar Amigo </button> <button onclick="switchFriendsMode('challenge')" class="flex-1 px-4 py-2 rounded-xl font-bold transition-all friends-mode-btn bg-pink-100 text-pink-600 hover:bg-pink-200" data-mode="challenge"> ⚔️ Reto </button>
+         </div>
+         <div id="add-friend-mode">
+          <div class="space-y-4">
+           <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Buscar por Nombre de Usuario</label>
+            <div class="flex gap-2"><input type="text" id="friend-search" placeholder="Nombre de usuario..." class="flex-1 px-4 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all"> <button onclick="searchFriend()" class="px-4 py-2 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all"> Buscar </button>
+            </div>
+           </div>
+           <div class="border-t border-pink-200 pt-4">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Agregar por ID de Usuario</label>
+            <div class="flex gap-2"><input type="text" id="friend-id-search" placeholder="Ej: USER-1234-ABC123" class="flex-1 px-4 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all"> <button onclick="searchFriendById()" class="px-4 py-2 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all"> Agregar </button>
+            </div>
+           </div>
+          </div>
+          <div id="friend-search-results" class="mt-4 space-y-2"></div>
+         </div>
+         <div id="challenge-mode" class="hidden">
+          <div class="space-y-3">
+           <div><input type="text" id="challenge-search" placeholder="Buscar usuario por nombre o ID..." class="w-full px-4 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all">
+           </div>
+           <div id="challenge-results" class="space-y-2"></div>
+          </div>
+         </div>
+        </div><!-- Friends List -->
+        <div class="glass-card rounded-2xl p-6">
+         <h3 class="text-lg font-bold text-gray-800 mb-4">👫 Mis Amigos</h3>
+         <div id="friends-list" class="space-y-3 max-h-[400px] overflow-y-auto scrollbar-hide">
+          <p class="text-gray-500 text-center py-4">Aún no tienes amigos agregados</p>
+         </div>
+        </div>
+       </div><!-- Chat with Friend --> <!-- Chat with Friend -->
+       <div id="friend-chat" class="hidden mt-6 glass-card rounded-2xl overflow-hidden max-w-2xl">
+        <div class="neko-gradient text-white p-4 flex items-center justify-between">
+         <div class="flex items-center gap-3"><span id="chat-friend-avatar" class="text-2xl">🐱</span> <span id="chat-friend-name" class="font-bold">Amigo</span>
+         </div><button onclick="closeFriendChat()" class="text-white hover:opacity-80 text-xl">✕</button>
+        </div>
+        <div id="friend-messages" class="h-64 overflow-y-auto p-4 bg-gradient-to-b from-white/80 to-pink-50/80 scrollbar-hide"></div>
+        <div class="p-4 bg-white border-t border-pink-100 flex gap-2"><input type="text" id="friend-message-input" placeholder="Escribe un mensaje..." class="flex-1 px-4 py-2 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all" onkeypress="if(event.key==='Enter')sendFriendMessage()"> <button onclick="sendFriendMessage()" class="px-4 py-2 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all">Enviar</button> <button onclick="startVoiceCall()" class="px-4 py-2 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 transition-all">📞</button>
+        </div>
+       </div><!-- Voice Call Modal -->
+       <div id="voice-call-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div class="glass-card rounded-2xl p-8 text-center max-w-sm w-full">
+         <div class="text-6xl mb-4 pulse-glow rounded-full w-24 h-24 flex items-center justify-center mx-auto bg-pink-100"><span id="call-avatar">🐱</span>
+         </div>
+         <h3 id="call-name" class="text-xl font-bold text-gray-800 mb-2">Llamada en curso...</h3>
+         <p class="text-gray-600 mb-6">Conectado con tu amigo</p>
+         <div class="flex justify-center gap-4"><button onclick="endCall()" class="p-4 bg-red-500 text-white rounded-full hover:bg-red-600 transition-all text-2xl">📵</button>
+         </div>
+        </div>
+       </div>
+      </section><!-- Nekotina Chat Tab -->
+      <section id="tab-chat" class="tab-content hidden">
+       <div class="glass-card rounded-2xl overflow-hidden max-w-2xl mx-auto">
+        <div class="neko-gradient text-white p-4 flex items-center gap-3">
+         <div class="bg-white rounded-full p-2"><span class="text-2xl">🐱</span>
+         </div>
+         <div>
+          <h3 class="font-bold">Nekotina</h3>
+          <p class="text-sm opacity-80">Tu asistente de japonés</p>
+         </div>
+        </div>
+        <div id="nekotina-messages" class="h-96 overflow-y-auto p-4 bg-gradient-to-b from-white/80 to-pink-50/80 scrollbar-hide">
+         <div class="message-bubble flex gap-3 mb-4">
+          <div class="bg-pink-100 rounded-full p-2 h-fit">
+           🐱
+          </div>
+          <div class="bg-white rounded-2xl rounded-tl-none p-4 shadow-sm max-w-[80%]">
+           <p class="text-gray-700">¡Nyaa! Hola, soy Nekotina 🌸 Tu asistente gatuna para aprender japonés. ¿En qué puedo ayudarte hoy?</p>
+          </div>
+         </div>
+        </div>
+        <div class="p-4 bg-white border-t border-pink-100 flex gap-2"><input type="text" id="nekotina-input" placeholder="Pregúntale a Nekotina..." class="flex-1 px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 transition-all" onkeypress="if(event.key==='Enter')sendToNekotina()"> <button onclick="sendToNekotina()" class="px-6 py-3 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all"> 🐱 </button>
+        </div>
+       </div>
+      </section>
+     </div>
+    </main>
+   </div>
+  </div>
+  <script>
+    // ============ DATA ============
+    const hiraganaData = [
+      {char: 'あ', romaji: 'a', speech: 'あ'}, {char: 'い', romaji: 'i', speech: 'い'}, {char: 'う', romaji: 'u', speech: 'う'}, {char: 'え', romaji: 'e', speech: 'え'}, {char: 'お', romaji: 'o', speech: 'お'},
+      {char: 'か', romaji: 'ka', speech: 'か'}, {char: 'き', romaji: 'ki', speech: 'き'}, {char: 'く', romaji: 'ku', speech: 'く'}, {char: 'け', romaji: 'ke', speech: 'け'}, {char: 'こ', romaji: 'ko', speech: 'こ'},
+      {char: 'さ', romaji: 'sa', speech: 'さ'}, {char: 'し', romaji: 'shi', speech: 'し'}, {char: 'す', romaji: 'su', speech: 'す'}, {char: 'せ', romaji: 'se', speech: 'せ'}, {char: 'そ', romaji: 'so', speech: 'そ'},
+      {char: 'た', romaji: 'ta', speech: 'た'}, {char: 'ち', romaji: 'chi', speech: 'ち'}, {char: 'つ', romaji: 'tsu', speech: 'つ'}, {char: 'て', romaji: 'te', speech: 'て'}, {char: 'と', romaji: 'to', speech: 'と'},
+      {char: 'な', romaji: 'na', speech: 'な'}, {char: 'に', romaji: 'ni', speech: 'に'}, {char: 'ぬ', romaji: 'nu', speech: 'ぬ'}, {char: 'ね', romaji: 'ne', speech: 'ね'}, {char: 'の', romaji: 'no', speech: 'の'},
+      {char: 'は', romaji: 'ha', speech: 'は'}, {char: 'ひ', romaji: 'hi', speech: 'ひ'}, {char: 'ふ', romaji: 'fu', speech: 'ふ'}, {char: 'へ', romaji: 'he', speech: 'へ'}, {char: 'ほ', romaji: 'ho', speech: 'ほ'},
+      {char: 'ま', romaji: 'ma', speech: 'ま'}, {char: 'み', romaji: 'mi', speech: 'み'}, {char: 'む', romaji: 'mu', speech: 'む'}, {char: 'め', romaji: 'me', speech: 'め'}, {char: 'も', romaji: 'mo', speech: 'も'},
+      {char: 'や', romaji: 'ya', speech: 'や'}, {char: 'ゆ', romaji: 'yu', speech: 'ゆ'}, {char: 'よ', romaji: 'yo', speech: 'よ'},
+      {char: 'ら', romaji: 'ra', speech: 'ら'}, {char: 'り', romaji: 'ri', speech: 'り'}, {char: 'る', romaji: 'ru', speech: 'る'}, {char: 'れ', romaji: 're', speech: 'れ'}, {char: 'ろ', romaji: 'ro', speech: 'ろ'},
+      {char: 'わ', romaji: 'wa', speech: 'わ'}, {char: 'を', romaji: 'wo', speech: 'を'}, {char: 'ん', romaji: 'n', speech: 'ん'},
+      {char: 'が', romaji: 'ga', speech: 'が'}, {char: 'ぎ', romaji: 'gi', speech: 'ぎ'}, {char: 'ぐ', romaji: 'gu', speech: 'ぐ'}, {char: 'げ', romaji: 'ge', speech: 'げ'}, {char: 'ご', romaji: 'go', speech: 'ご'},
+      {char: 'ざ', romaji: 'za', speech: 'ざ'}, {char: 'じ', romaji: 'ji', speech: 'じ'}, {char: 'ず', romaji: 'zu', speech: 'ず'}, {char: 'ぜ', romaji: 'ze', speech: 'ぜ'}, {char: 'ぞ', romaji: 'zo', speech: 'ぞ'},
+      {char: 'だ', romaji: 'da', speech: 'だ'}, {char: 'ぢ', romaji: 'di', speech: 'ぢ'}, {char: 'づ', romaji: 'du', speech: 'づ'}, {char: 'で', romaji: 'de', speech: 'で'}, {char: 'ど', romaji: 'do', speech: 'ど'},
+      {char: 'ば', romaji: 'ba', speech: 'ば'}, {char: 'び', romaji: 'bi', speech: 'び'}, {char: 'ぶ', romaji: 'bu', speech: 'ぶ'}, {char: 'べ', romaji: 'be', speech: 'べ'}, {char: 'ぼ', romaji: 'bo', speech: 'ぼ'},
+      {char: 'ぱ', romaji: 'pa', speech: 'ぱ'}, {char: 'ぴ', romaji: 'pi', speech: 'ぴ'}, {char: 'ぷ', romaji: 'pu', speech: 'ぷ'}, {char: 'ぺ', romaji: 'pe', speech: 'ぺ'}, {char: 'ぽ', romaji: 'po', speech: 'ぽ'},
+      // Additional hiragana combinations
+      {char: 'きゃ', romaji: 'kya', speech: 'きゃ'}, {char: 'きゅ', romaji: 'kyu', speech: 'きゅ'}, {char: 'きょ', romaji: 'kyo', speech: 'きょ'},
+      {char: 'しゃ', romaji: 'sha', speech: 'しゃ'}, {char: 'しゅ', romaji: 'shu', speech: 'しゅ'}, {char: 'しょ', romaji: 'sho', speech: 'しょ'},
+      {char: 'ちゃ', romaji: 'cha', speech: 'ちゃ'}, {char: 'ちゅ', romaji: 'chu', speech: 'ちゅ'}, {char: 'ちょ', romaji: 'cho', speech: 'ちょ'},
+      {char: 'にゃ', romaji: 'nya', speech: 'にゃ'}, {char: 'にゅ', romaji: 'nyu', speech: 'にゅ'}, {char: 'にょ', romaji: 'nyo', speech: 'にょ'},
+      {char: 'ひゃ', romaji: 'hya', speech: 'ひゃ'}, {char: 'ひゅ', romaji: 'hyu', speech: 'ひゅ'}, {char: 'ひょ', romaji: 'hyo', speech: 'ひょ'},
+      {char: 'みゃ', romaji: 'mya', speech: 'みゃ'}, {char: 'みゅ', romaji: 'myu', speech: 'みゅ'}, {char: 'みょ', romaji: 'myo', speech: 'みょ'},
+      {char: 'りゃ', romaji: 'rya', speech: 'りゃ'}, {char: 'りゅ', romaji: 'ryu', speech: 'りゅ'}, {char: 'りょ', romaji: 'ryo', speech: 'りょ'},
+      {char: 'ぎゃ', romaji: 'gya', speech: 'ぎゃ'}, {char: 'ぎゅ', romaji: 'gyu', speech: 'ぎゅ'}, {char: 'ぎょ', romaji: 'gyo', speech: 'ぎょ'},
+      {char: 'じゃ', romaji: 'ja', speech: 'じゃ'}, {char: 'じゅ', romaji: 'ju', speech: 'じゅ'}, {char: 'じょ', romaji: 'jo', speech: 'じょ'},
+      {char: 'びゃ', romaji: 'bya', speech: 'びゃ'}, {char: 'びゅ', romaji: 'byu', speech: 'びゅ'}, {char: 'びょ', romaji: 'byo', speech: 'びょ'},
+      {char: 'ぴゃ', romaji: 'pya', speech: 'ぴゃ'}, {char: 'ぴゅ', romaji: 'pyu', speech: 'ぴゅ'}, {char: 'ぴょ', romaji: 'pyo', speech: 'ぴょ'}
+    ];
+
+    const katakanaData = [
+      {char: 'ア', romaji: 'a', speech: 'ア'}, {char: 'イ', romaji: 'i', speech: 'イ'}, {char: 'ウ', romaji: 'u', speech: 'ウ'}, {char: 'エ', romaji: 'e', speech: 'エ'}, {char: 'オ', romaji: 'o', speech: 'オ'},
+      {char: 'カ', romaji: 'ka', speech: 'カ'}, {char: 'キ', romaji: 'ki', speech: 'キ'}, {char: 'ク', romaji: 'ku', speech: 'ク'}, {char: 'ケ', romaji: 'ke', speech: 'ケ'}, {char: 'コ', romaji: 'ko', speech: 'コ'},
+      {char: 'サ', romaji: 'sa', speech: 'サ'}, {char: 'シ', romaji: 'shi', speech: 'シ'}, {char: 'ス', romaji: 'su', speech: 'ス'}, {char: 'セ', romaji: 'se', speech: 'セ'}, {char: 'ソ', romaji: 'so', speech: 'ソ'},
+      {char: 'タ', romaji: 'ta', speech: 'タ'}, {char: 'チ', romaji: 'chi', speech: 'チ'}, {char: 'ツ', romaji: 'tsu', speech: 'ツ'}, {char: 'テ', romaji: 'te', speech: 'テ'}, {char: 'ト', romaji: 'to', speech: 'ト'},
+      {char: 'ナ', romaji: 'na', speech: 'ナ'}, {char: 'ニ', romaji: 'ni', speech: 'ニ'}, {char: 'ヌ', romaji: 'nu', speech: 'ヌ'}, {char: 'ネ', romaji: 'ne', speech: 'ネ'}, {char: 'ノ', romaji: 'no', speech: 'ノ'},
+      {char: 'ハ', romaji: 'ha', speech: 'ハ'}, {char: 'ヒ', romaji: 'hi', speech: 'ヒ'}, {char: 'フ', romaji: 'fu', speech: 'フ'}, {char: 'ヘ', romaji: 'he', speech: 'ヘ'}, {char: 'ホ', romaji: 'ho', speech: 'ホ'},
+      {char: 'マ', romaji: 'ma', speech: 'マ'}, {char: 'ミ', romaji: 'mi', speech: 'ミ'}, {char: 'ム', romaji: 'mu', speech: 'ム'}, {char: 'メ', romaji: 'me', speech: 'メ'}, {char: 'モ', romaji: 'mo', speech: 'モ'},
+      {char: 'ヤ', romaji: 'ya', speech: 'ヤ'}, {char: 'ユ', romaji: 'yu', speech: 'ユ'}, {char: 'ヨ', romaji: 'yo', speech: 'ヨ'},
+      {char: 'ラ', romaji: 'ra', speech: 'ラ'}, {char: 'リ', romaji: 'ri', speech: 'リ'}, {char: 'ル', romaji: 'ru', speech: 'ル'}, {char: 'レ', romaji: 're', speech: 'レ'}, {char: 'ロ', romaji: 'ro', speech: 'ロ'},
+      {char: 'ワ', romaji: 'wa', speech: 'ワ'}, {char: 'ヲ', romaji: 'wo', speech: 'ヲ'}, {char: 'ン', romaji: 'n', speech: 'ン'},
+      {char: 'ガ', romaji: 'ga', speech: 'ガ'}, {char: 'ギ', romaji: 'gi', speech: 'ギ'}, {char: 'グ', romaji: 'gu', speech: 'グ'}, {char: 'ゲ', romaji: 'ge', speech: 'ゲ'}, {char: 'ゴ', romaji: 'go', speech: 'ゴ'},
+      {char: 'ザ', romaji: 'za', speech: 'ザ'}, {char: 'ジ', romaji: 'ji', speech: 'ジ'}, {char: 'ズ', romaji: 'zu', speech: 'ズ'}, {char: 'ゼ', romaji: 'ze', speech: 'ゼ'}, {char: 'ゾ', romaji: 'zo', speech: 'ゾ'},
+      {char: 'ダ', romaji: 'da', speech: 'ダ'}, {char: 'ヂ', romaji: 'di', speech: 'ヂ'}, {char: 'ヅ', romaji: 'du', speech: 'ヅ'}, {char: 'デ', romaji: 'de', speech: 'デ'}, {char: 'ド', romaji: 'do', speech: 'ド'},
+      {char: 'バ', romaji: 'ba', speech: 'バ'}, {char: 'ビ', romaji: 'bi', speech: 'ビ'}, {char: 'ブ', romaji: 'bu', speech: 'ブ'}, {char: 'ベ', romaji: 'be', speech: 'ベ'}, {char: 'ボ', romaji: 'bo', speech: 'ボ'},
+      {char: 'パ', romaji: 'pa', speech: 'パ'}, {char: 'ピ', romaji: 'pi', speech: 'ピ'}, {char: 'プ', romaji: 'pu', speech: 'プ'}, {char: 'ペ', romaji: 'pe', speech: 'ペ'}, {char: 'ポ', romaji: 'po', speech: 'ポ'},
+      // Additional katakana combinations
+      {char: 'キャ', romaji: 'kya', speech: 'キャ'}, {char: 'キュ', romaji: 'kyu', speech: 'キュ'}, {char: 'キョ', romaji: 'kyo', speech: 'キョ'},
+      {char: 'シャ', romaji: 'sha', speech: 'シャ'}, {char: 'シュ', romaji: 'shu', speech: 'シュ'}, {char: 'ショ', romaji: 'sho', speech: 'ショ'},
+      {char: 'チャ', romaji: 'cha', speech: 'チャ'}, {char: 'チュ', romaji: 'chu', speech: 'チュ'}, {char: 'チョ', romaji: 'cho', speech: 'チョ'},
+      {char: 'ニャ', romaji: 'nya', speech: 'ニャ'}, {char: 'ニュ', romaji: 'nyu', speech: 'ニュ'}, {char: 'ニョ', romaji: 'nyo', speech: 'ニョ'},
+      {char: 'ヒャ', romaji: 'hya', speech: 'ヒャ'}, {char: 'ヒュ', romaji: 'hyu', speech: 'ヒュ'}, {char: 'ヒョ', romaji: 'hyo', speech: 'ヒョ'},
+      {char: 'ミャ', romaji: 'mya', speech: 'ミャ'}, {char: 'ミュ', romaji: 'myu', speech: 'ミュ'}, {char: 'ミョ', romaji: 'myo', speech: 'ミョ'},
+      {char: 'リャ', romaji: 'rya', speech: 'リャ'}, {char: 'リュ', romaji: 'ryu', speech: 'リュ'}, {char: 'リョ', romaji: 'ryo', speech: 'リョ'},
+      {char: 'ギャ', romaji: 'gya', speech: 'ギャ'}, {char: 'ギュ', romaji: 'gyu', speech: 'ギュ'}, {char: 'ギョ', romaji: 'gyo', speech: 'ギョ'},
+      {char: 'ジャ', romaji: 'ja', speech: 'ジャ'}, {char: 'ジュ', romaji: 'ju', speech: 'ジュ'}, {char: 'ジョ', romaji: 'jo', speech: 'ジョ'},
+      {char: 'ビャ', romaji: 'bya', speech: 'ビャ'}, {char: 'ビュ', romaji: 'byu', speech: 'ビュ'}, {char: 'ビョ', romaji: 'byo', speech: 'ビョ'},
+      {char: 'ピャ', romaji: 'pya', speech: 'ピャ'}, {char: 'ピュ', romaji: 'pyu', speech: 'ピュ'}, {char: 'ピョ', romaji: 'pyo', speech: 'ピョ'}
+    ];
+
+    const kanjiData = [
+      // Números
+      {char: '一', meaning: 'Uno', onyomi: 'イチ', kunyomi: 'ひと', example: '一つ (ひとつ) - Uno'},
+      {char: '二', meaning: 'Dos', onyomi: 'ニ', kunyomi: 'ふた', example: '二つ (ふたつ) - Dos'},
+      {char: '三', meaning: 'Tres', onyomi: 'サン', kunyomi: 'み', example: '三つ (みっつ) - Tres'},
+      {char: '四', meaning: 'Cuatro', onyomi: 'シ/ヨン', kunyomi: 'よ', example: '四つ (よっつ) - Cuatro'},
+      {char: '五', meaning: 'Cinco', onyomi: 'ゴ', kunyomi: 'いつ', example: '五つ (いつつ) - Cinco'},
+      {char: '六', meaning: 'Seis', onyomi: 'ロク', kunyomi: 'むつ', example: '六つ (むっつ) - Seis'},
+      {char: '七', meaning: 'Siete', onyomi: 'シチ/ナナ', kunyomi: 'なな', example: '七つ (ななつ) - Siete'},
+      {char: '八', meaning: 'Ocho', onyomi: 'ハチ', kunyomi: 'や', example: '八つ (やっつ) - Ocho'},
+      {char: '九', meaning: 'Nueve', onyomi: 'キュウ/ク', kunyomi: 'ここの', example: '九つ (ここのつ) - Nueve'},
+      {char: '十', meaning: 'Diez', onyomi: 'ジュウ', kunyomi: 'とお', example: '十 (じゅう) - Diez'},
+      {char: '百', meaning: 'Cien', onyomi: 'ヒャク', kunyomi: 'もも', example: '百円 (ひゃくえん) - 100 yenes'},
+      {char: '千', meaning: 'Mil', onyomi: 'セン', kunyomi: 'ち', example: '千円 (せんえん) - 1000 yenes'},
+      {char: '万', meaning: 'Diez mil', onyomi: 'マン', kunyomi: 'よろず', example: '一万 (いちまん) - 10000'},
+      {char: '円', meaning: 'Yen/Círculo', onyomi: 'エン', kunyomi: 'まる', example: '百円 (ひゃくえん) - 100 yenes'},
+      // Calendario/Naturaleza
+      {char: '日', meaning: 'Día/Sol', onyomi: 'ニチ', kunyomi: 'ひ', example: '日本 (にほん) - Japón'},
+      {char: '月', meaning: 'Luna/Mes', onyomi: 'ゲツ', kunyomi: 'つき', example: '月曜日 (げつようび) - Lunes'},
+      {char: '火', meaning: 'Fuego', onyomi: 'カ', kunyomi: 'ひ', example: '火曜日 (かようび) - Martes'},
+      {char: '水', meaning: 'Agua', onyomi: 'スイ', kunyomi: 'みず', example: '水曜日 (すいようび) - Miércoles'},
+      {char: '木', meaning: 'Árbol', onyomi: 'モク', kunyomi: 'き', example: '木曜日 (もくようび) - Jueves'},
+      {char: '金', meaning: 'Oro/Dinero', onyomi: 'キン', kunyomi: 'かね', example: '金曜日 (きんようび) - Viernes'},
+      {char: '土', meaning: 'Tierra', onyomi: 'ド', kunyomi: 'つち', example: '土曜日 (どようび) - Sábado'},
+      {char: '山', meaning: 'Montaña', onyomi: 'サン', kunyomi: 'やま', example: '富士山 (ふじさん) - Monte Fuji'},
+      {char: '川', meaning: 'Río', onyomi: 'セン', kunyomi: 'かわ', example: '川 (かわ) - Río'},
+      {char: '海', meaning: 'Mar', onyomi: 'カイ', kunyomi: 'うみ', example: '海 (うみ) - Mar'},
+      {char: '石', meaning: 'Piedra', onyomi: 'セキ', kunyomi: 'いし', example: '石 (いし) - Piedra'},
+      {char: '森', meaning: 'Bosque', onyomi: 'シン', kunyomi: 'もり', example: '森 (もり) - Bosque'},
+      {char: '林', meaning: 'Arboleda', onyomi: 'リン', kunyomi: 'はやし', example: '林 (はやし) - Arboleda'},
+      {char: '田', meaning: 'Campo de arroz', onyomi: 'デン', kunyomi: 'た', example: '田 (た) - Campo'},
+      // Cuerpo humano
+      {char: '人', meaning: 'Persona', onyomi: 'ジン', kunyomi: 'ひと', example: '日本人 (にほんじん) - Japonés'},
+      {char: '目', meaning: 'Ojo', onyomi: 'モク', kunyomi: 'め', example: '目 (め) - Ojo'},
+      {char: '口', meaning: 'Boca', onyomi: 'コウ', kunyomi: 'くち', example: '入口 (いりぐち) - Entrada'},
+      {char: '耳', meaning: 'Oreja', onyomi: 'ジ', kunyomi: 'みみ', example: '耳 (みみ) - Oreja'},
+      {char: '手', meaning: 'Mano', onyomi: 'シュ', kunyomi: 'て', example: '手紙 (てがみ) - Carta'},
+      {char: '足', meaning: 'Pie/Pierna', onyomi: 'ソク', kunyomi: 'あし', example: '足 (あし) - Pie'},
+      {char: '心', meaning: 'Corazón/Mente', onyomi: 'シン', kunyomi: 'こころ', example: '心 (こころ) - Corazón'},
+      {char: '身', meaning: 'Cuerpo', onyomi: 'シン', kunyomi: 'み', example: '身体 (しんたい) - Cuerpo'},
+      {char: '頭', meaning: 'Cabeza', onyomi: 'トウ', kunyomi: 'あたま', example: '頭 (あたま) - Cabeza'},
+      {char: '髪', meaning: 'Cabello', onyomi: 'ハツ', kunyomi: 'かみ', example: '髪 (かみ) - Cabello'},
+      {char: '背', meaning: 'Espalda', onyomi: 'ハイ', kunyomi: 'せ', example: '背 (せ) - Espalda'},
+      {char: '爪', meaning: 'Uña', onyomi: 'ソウ', kunyomi: 'つめ', example: '爪 (つめ) - Uña'},
+      // Tamaño/Dirección
+      {char: '大', meaning: 'Grande', onyomi: 'ダイ', kunyomi: 'おお', example: '大きい (おおきい) - Grande'},
+      {char: '小', meaning: 'Pequeño', onyomi: 'ショウ', kunyomi: 'ちい', example: '小さい (ちいさい) - Pequeño'},
+      {char: '中', meaning: 'Centro/Medio', onyomi: 'チュウ', kunyomi: 'なか', example: '中国 (ちゅうごく) - China'},
+      {char: '上', meaning: 'Arriba', onyomi: 'ジョウ', kunyomi: 'うえ', example: '上 (うえ) - Arriba'},
+      {char: '下', meaning: 'Abajo', onyomi: 'カ', kunyomi: 'した', example: '下 (した) - Abajo'},
+      {char: '左', meaning: 'Izquierda', onyomi: 'サ', kunyomi: 'ひだり', example: '左 (ひだり) - Izquierda'},
+      {char: '右', meaning: 'Derecha', onyomi: 'ウ', kunyomi: 'みぎ', example: '右 (みぎ) - Derecha'},
+      {char: '前', meaning: 'Delante', onyomi: 'ゼン', kunyomi: 'まえ', example: '前 (まえ) - Delante'},
+      {char: '後', meaning: 'Detrás', onyomi: 'コウ', kunyomi: 'うしろ', example: '後ろ (うしろ) - Atrás'},
+      {char: '内', meaning: 'Interior', onyomi: 'ナイ', kunyomi: 'うち', example: '内 (うち) - Interior'},
+      {char: '外', meaning: 'Exterior', onyomi: 'ガイ', kunyomi: 'そと', example: '外 (そと) - Exterior'},
+      {char: '間', meaning: 'Espacio/Entre', onyomi: 'カン', kunyomi: 'ま', example: '時間 (じかん) - Tiempo'},
+      // Géneros
+      {char: '男', meaning: 'Hombre', onyomi: 'ダン', kunyomi: 'おとこ', example: '男の子 (おとこのこ) - Niño'},
+      {char: '女', meaning: 'Mujer', onyomi: 'ジョ', kunyomi: 'おんな', example: '女の子 (おんなのこ) - Niña'},
+      {char: '子', meaning: 'Niño/Hijo', onyomi: 'シ', kunyomi: 'こ', example: '子供 (こども) - Niños'},
+      {char: '父', meaning: 'Padre', onyomi: 'フ', kunyomi: 'ちち', example: '父 (ちち) - Padre'},
+      {char: '母', meaning: 'Madre', onyomi: 'ボ', kunyomi: 'はは', example: '母 (はは) - Madre'},
+      {char: '兄', meaning: 'Hermano mayor', onyomi: 'ケイ', kunyomi: 'あに', example: '兄 (あに) - Hermano'},
+      {char: '弟', meaning: 'Hermano menor', onyomi: 'テイ', kunyomi: 'おとうと', example: '弟 (おとうと) - Hermano menor'},
+      {char: '妻', meaning: 'Esposa', onyomi: 'サイ', kunyomi: 'つま', example: '妻 (つま) - Esposa'},
+      {char: '夫', meaning: 'Esposo', onyomi: 'フ', kunyomi: 'おっと', example: '夫 (おっと) - Esposo'},
+      // Animales
+      {char: '犬', meaning: 'Perro', onyomi: 'ケン', kunyomi: 'いぬ', example: '犬 (いぬ) - Perro'},
+      {char: '猫', meaning: 'Gato', onyomi: 'ビョウ', kunyomi: 'ねこ', example: '猫 (ねこ) - Gato'},
+      {char: '鳥', meaning: 'Pájaro', onyomi: 'チョウ', kunyomi: 'とり', example: '鳥 (とり) - Pájaro'},
+      {char: '魚', meaning: 'Pez', onyomi: 'ギョ', kunyomi: 'さかな', example: '魚 (さかな) - Pez'},
+      {char: '馬', meaning: 'Caballo', onyomi: 'バ', kunyomi: 'うま', example: '馬 (うま) - Caballo'},
+      {char: '牛', meaning: 'Vaca', onyomi: 'ギュウ', kunyomi: 'うし', example: '牛 (うし) - Vaca'},
+      {char: '豚', meaning: 'Cerdo', onyomi: 'トン', kunyomi: 'ぶた', example: '豚 (ぶた) - Cerdo'},
+      {char: '羊', meaning: 'Oveja', onyomi: 'ヨウ', kunyomi: 'ひつじ', example: '羊 (ひつじ) - Oveja'},
+      {char: '鹿', meaning: 'Ciervo', onyomi: 'ロク', kunyomi: 'しか', example: '鹿 (しか) - Ciervo'},
+      {char: '蛇', meaning: 'Serpiente', onyomi: 'ダ', kunyomi: 'へび', example: '蛇 (へび) - Serpiente'},
+      {char: '虫', meaning: 'Insecto', onyomi: 'チュウ', kunyomi: 'むし', example: '虫 (むし) - Insecto'},
+      {char: '蜂', meaning: 'Abeja', onyomi: 'ホウ', kunyomi: 'はち', example: '蜂 (はち) - Abeja'},
+      // Comida
+      {char: '米', meaning: 'Arroz', onyomi: 'ベイ', kunyomi: 'こめ', example: '米 (こめ) - Arroz'},
+      {char: '肉', meaning: 'Carne', onyomi: 'ニク', kunyomi: 'にく', example: '肉 (にく) - Carne'},
+      {char: '塩', meaning: 'Sal', onyomi: 'エン', kunyomi: 'しお', example: '塩 (しお) - Sal'},
+      {char: '砂', meaning: 'Arena/Azúcar', onyomi: 'サ', kunyomi: 'すな', example: '砂糖 (さとう) - Azúcar'},
+      {char: '油', meaning: 'Aceite', onyomi: 'ユ', kunyomi: 'あぶら', example: '油 (あぶら) - Aceite'},
+      {char: '麦', meaning: 'Trigo', onyomi: 'バク', kunyomi: 'むぎ', example: '麦 (むぎ) - Trigo'},
+      // Objetos/Cosas
+      {char: '竹', meaning: 'Bambú', onyomi: 'チク', kunyomi: 'たけ', example: '竹 (たけ) - Bambú'},
+      {char: '糸', meaning: 'Hilo', onyomi: 'シ', kunyomi: 'いと', example: '糸 (いと) - Hilo'},
+      {char: '布', meaning: 'Tela', onyomi: 'フ', kunyomi: 'ぬの', example: '布 (ぬの) - Tela'},
+      {char: '皮', meaning: 'Cuero/Piel', onyomi: 'ヒ', kunyomi: 'かわ', example: '皮 (かわ) - Cuero'},
+      {char: '角', meaning: 'Cuerno', onyomi: 'カク', kunyomi: 'つの', example: '角 (つの) - Cuerno'},
+      {char: '車', meaning: 'Coche', onyomi: 'シャ', kunyomi: 'くるま', example: '電車 (でんしゃ) - Tren'},
+      {char: '船', meaning: 'Barco', onyomi: 'セン', kunyomi: 'ふね', example: '船 (ふね) - Barco'},
+      {char: '門', meaning: 'Puerta', onyomi: 'モン', kunyomi: 'かど', example: '門 (もん) - Puerta'},
+      {char: '家', meaning: 'Casa', onyomi: 'カ', kunyomi: 'いえ', example: '家 (いえ) - Casa'},
+      {char: '室', meaning: 'Habitación', onyomi: 'シツ', kunyomi: 'へや', example: '室 (へや) - Habitación'},
+      {char: '床', meaning: 'Piso', onyomi: 'ショウ', kunyomi: 'ゆか', example: '床 (ゆか) - Piso'},
+      {char: '窓', meaning: 'Ventana', onyomi: 'ソウ', kunyomi: 'まど', example: '窓 (まど) - Ventana'},
+      {char: '壁', meaning: 'Pared', onyomi: 'ヘキ', kunyomi: 'かべ', example: '壁 (かべ) - Pared'},
+      // Plantas
+      {char: '花', meaning: 'Flor', onyomi: 'カ', kunyomi: 'はな', example: '花 (はな) - Flor'},
+      {char: '草', meaning: 'Hierba', onyomi: 'ソウ', kunyomi: 'くさ', example: '草 (くさ) - Hierba'},
+      {char: '根', meaning: 'Raíz', onyomi: 'コン', kunyomi: 'ね', example: '根 (ね) - Raíz'},
+      {char: '枝', meaning: 'Rama', onyomi: 'シ', kunyomi: 'えだ', example: '枝 (えだ) - Rama'},
+      {char: '葉', meaning: 'Hoja', onyomi: 'ヨウ', kunyomi: 'は', example: '葉 (は) - Hoja'},
+      {char: '実', meaning: 'Fruto', onyomi: 'ジツ', kunyomi: 'み', example: '実 (み) - Fruto'},
+      // Conceptos
+      {char: '生', meaning: 'Vida/Nacimiento', onyomi: 'セイ', kunyomi: 'い', example: '学生 (がくせい) - Estudiante'},
+      {char: '死', meaning: 'Muerte', onyomi: 'シ', kunyomi: 'し', example: '死 (し) - Muerte'},
+      {char: '力', meaning: 'Fuerza', onyomi: 'リョク', kunyomi: 'ちから', example: '力 (ちから) - Fuerza'},
+      {char: '光', meaning: 'Luz', onyomi: 'コウ', kunyomi: 'ひかり', example: '光 (ひかり) - Luz'},
+      {char: '音', meaning: 'Sonido', onyomi: 'オン', kunyomi: 'おと', example: '音 (おと) - Sonido'},
+      {char: '味', meaning: 'Sabor', onyomi: 'ミ', kunyomi: 'あじ', example: '味 (あじ) - Sabor'},
+      {char: '色', meaning: 'Color', onyomi: 'ショク', kunyomi: 'いろ', example: '色 (いろ) - Color'},
+      {char: '形', meaning: 'Forma', onyomi: 'ケイ', kunyomi: 'かたち', example: '形 (かたち) - Forma'},
+      {char: '重', meaning: 'Pesado', onyomi: 'ジュウ', kunyomi: 'おも', example: '重い (おもい) - Pesado'},
+      {char: '軽', meaning: 'Ligero', onyomi: 'ケイ', kunyomi: 'かる', example: '軽い (かるい) - Ligero'},
+      {char: '新', meaning: 'Nuevo', onyomi: 'シン', kunyomi: 'あたら', example: '新しい (あたらしい) - Nuevo'},
+      {char: '古', meaning: 'Antiguo', onyomi: 'コ', kunyomi: 'ふる', example: '古い (ふるい) - Antiguo'},
+      {char: '美', meaning: 'Belleza', onyomi: 'ビ', kunyomi: 'うつく', example: '美しい (うつくしい) - Hermoso'},
+      {char: '長', meaning: 'Largo', onyomi: 'チョウ', kunyomi: 'なが', example: '長い (ながい) - Largo'},
+      {char: '短', meaning: 'Corto', onyomi: 'タン', kunyomi: 'みじか', example: '短い (みじかい) - Corto'},
+      {char: '高', meaning: 'Alto', onyomi: 'コウ', kunyomi: 'たか', example: '高い (たかい) - Alto'},
+      {char: '低', meaning: 'Bajo', onyomi: 'テイ', kunyomi: 'ひく', example: '低い (ひくい) - Bajo'},
+      {char: '厚', meaning: 'Grueso', onyomi: 'コウ', kunyomi: 'あつ', example: '厚い (あつい) - Grueso'},
+      {char: '薄', meaning: 'Delgado', onyomi: 'ハク', kunyomi: 'うす', example: '薄い (うすい) - Delgado'},
+      {char: '多', meaning: 'Mucho', onyomi: 'タ', kunyomi: 'おお', example: '多い (おおい) - Mucho'},
+      {char: '少', meaning: 'Poco', onyomi: 'ショウ', kunyomi: 'すく', example: '少ない (すくない) - Poco'},
+      {char: '白', meaning: 'Blanco', onyomi: 'ハク', kunyomi: 'しろ', example: '白 (しろ) - Blanco'},
+      {char: '黒', meaning: 'Negro', onyomi: 'コク', kunyomi: 'くろ', example: '黒 (くろ) - Negro'},
+      {char: '赤', meaning: 'Rojo', onyomi: 'セキ', kunyomi: 'あか', example: '赤 (あか) - Rojo'},
+      {char: '青', meaning: 'Azul', onyomi: 'セイ', kunyomi: 'あお', example: '青 (あお) - Azul'},
+      {char: '緑', meaning: 'Verde', onyomi: 'リョク', kunyomi: 'みどり', example: '緑 (みどり) - Verde'},
+      {char: '黄', meaning: 'Amarillo', onyomi: 'オウ', kunyomi: 'き', example: '黄 (き) - Amarillo'},
+      // Verbos y acciones
+      {char: '立', meaning: 'Pararse', onyomi: 'リツ', kunyomi: 'た', example: '立つ (たつ) - Pararse'},
+      {char: '座', meaning: 'Sentarse', onyomi: 'ザ', kunyomi: 'すわ', example: '座る (すわる) - Sentarse'},
+      {char: '歩', meaning: 'Caminar', onyomi: 'ホ', kunyomi: 'ある', example: '歩く (あるく) - Caminar'},
+      {char: '走', meaning: 'Correr', onyomi: 'ソウ', kunyomi: 'はし', example: '走る (はしる) - Correr'},
+      {char: '飛', meaning: 'Volar', onyomi: 'ヒ', kunyomi: 'と', example: '飛ぶ (とぶ) - Volar'},
+      {char: '泳', meaning: 'Nadar', onyomi: 'エイ', kunyomi: 'およ', example: '泳ぐ (およぐ) - Nadar'},
+      {char: '遊', meaning: 'Jugar', onyomi: 'ユウ', kunyomi: 'あそ', example: '遊ぶ (あそぶ) - Jugar'},
+      {char: '休', meaning: 'Descansar', onyomi: 'キュウ', kunyomi: 'やす', example: '休む (やすむ) - Descansar'},
+      {char: '働', meaning: 'Trabajar', onyomi: 'ドウ', kunyomi: 'はたら', example: '働く (はたらく) - Trabajar'},
+      {char: '学', meaning: 'Aprender', onyomi: 'ガク', kunyomi: 'まな', example: '学ぶ (まなぶ) - Aprender'},
+      {char: '教', meaning: 'Enseñar', onyomi: 'キョウ', kunyomi: 'おし', example: '教える (おしえる) - Enseñar'},
+      {char: '答', meaning: 'Responder', onyomi: 'トウ', kunyomi: 'こた', example: '答える (こたえる) - Responder'},
+      {char: '質', meaning: 'Preguntar', onyomi: 'シツ', kunyomi: 'しち', example: '質問 (しつもん) - Pregunta'},
+      {char: '変', meaning: 'Cambiar', onyomi: 'ヘン', kunyomi: 'か', example: '変わる (かわる) - Cambiar'},
+      {char: '増', meaning: 'Aumentar', onyomi: 'ゾウ', kunyomi: 'ふ', example: '増える (ふえる) - Aumentar'},
+      {char: '減', meaning: 'Disminuir', onyomi: 'ゲン', kunyomi: 'へ', example: '減る (へる) - Disminuir'},
+      // Emociones y estados
+      {char: '楽', meaning: 'Alegría', onyomi: 'ラク', kunyomi: 'たの', example: '楽しい (たのしい) - Divertido'},
+      {char: '怒', meaning: 'Enojo', onyomi: 'ド', kunyomi: 'おこ', example: '怒る (おこる) - Enojarse'},
+      {char: '喜', meaning: 'Alegría', onyomi: 'キ', kunyomi: 'よろこ', example: '喜ぶ (よろこぶ) - Alegrarse'},
+      {char: '悲', meaning: 'Tristeza', onyomi: 'ヒ', kunyomi: 'かな', example: '悲しい (かなしい) - Triste'},
+      {char: '苦', meaning: 'Sufrimiento', onyomi: 'ク', kunyomi: 'くる', example: '苦しい (くるしい) - Doloroso'},
+      {char: '寂', meaning: 'Soledad', onyomi: 'セキ', kunyomi: 'さび', example: '寂しい (さびしい) - Solitario'},
+      {char: '恥', meaning: 'Vergüenza', onyomi: 'チ', kunyomi: 'はじ', example: '恥ずかしい - Avergonzado'},
+      {char: '怖', meaning: 'Miedo', onyomi: 'フ', kunyomi: 'こわ', example: '怖い (こわい) - Asustador'},
+      // Números ordinales y medidas
+      {char: '両', meaning: 'Ambos', onyomi: 'リョウ', kunyomi: 'ふた', example: '両方 (りょうほう) - Ambos'},
+      {char: '度', meaning: 'Grado', onyomi: 'ド', kunyomi: 'たび', example: '温度 (おんど) - Temperatura'},
+      {char: '量', meaning: 'Cantidad', onyomi: 'リョウ', kunyomi: 'りょう', example: '容量 (ようりょう) - Capacidad'},
+      {char: '数', meaning: 'Número', onyomi: 'スウ', kunyomi: 'かず', example: '数字 (すうじ) - Dígito'},
+      {char: '次', meaning: 'Siguiente', onyomi: 'ジ', kunyomi: 'つぎ', example: '次 (つぎ) - Siguiente'},
+      {char: '第', meaning: 'Ordinal', onyomi: 'ダイ', kunyomi: 'だい', example: '第一 (だいいち) - Primero'},
+      // Lugares y direcciones
+      {char: '町', meaning: 'Pueblo', onyomi: 'チョウ', kunyomi: 'まち', example: '町 (まち) - Pueblo'},
+      {char: '村', meaning: 'Aldea', onyomi: 'ソン', kunyomi: 'むら', example: '村 (むら) - Aldea'},
+      {char: '都', meaning: 'Capital', onyomi: 'ト', kunyomi: 'みやこ', example: '東京都 (とうきょうと) - Tokio'},
+      {char: '道', meaning: 'Camino', onyomi: 'ドウ', kunyomi: 'みち', example: '道 (みち) - Camino'},
+      {char: '橋', meaning: 'Puente', onyomi: 'キョウ', kunyomi: 'はし', example: '橋 (はし) - Puente'},
+      {char: '駅', meaning: 'Estación', onyomi: 'エキ', kunyomi: 'えき', example: '駅 (えき) - Estación'},
+      {char: '空港', meaning: 'Aeropuerto', onyomi: 'クウコウ', kunyomi: 'くうこう', example: '空港 (くうこう) - Aeropuerto'},
+      {char: '港', meaning: 'Puerto', onyomi: 'コウ', kunyomi: 'みなと', example: '港 (みなと) - Puerto'},
+      {char: '地', meaning: 'Tierra', onyomi: 'チ', kunyomi: 'ち', example: '地面 (じめん) - Suelo'},
+      {char: '坂', meaning: 'Pendiente', onyomi: 'ハン', kunyomi: 'さか', example: '坂 (さか) - Colina'},
+      // Tiempo y estaciones
+      {char: '朝', meaning: 'Mañana', onyomi: 'チョウ', kunyomi: 'あさ', example: '朝 (あさ) - Mañana'},
+      {char: '昼', meaning: 'Mediodía', onyomi: 'チュウ', kunyomi: 'ひる', example: '昼 (ひる) - Mediodía'},
+      {char: '夜', meaning: 'Noche', onyomi: 'ヤ', kunyomi: 'よ', example: '夜 (よ) - Noche'},
+      {char: '年', meaning: 'Año', onyomi: 'ネン', kunyomi: 'とし', example: '年 (ねん) - Año'},
+      {char: '週', meaning: 'Semana', onyomi: 'シュウ', kunyomi: 'しゅう', example: '週 (しゅう) - Semana'},
+      {char: '期', meaning: 'Período', onyomi: 'キ', kunyomi: 'き', example: '期間 (きかん) - Período'},
+      {char: '季', meaning: 'Estación', onyomi: 'キ', kunyomi: 'き', example: '季節 (きせつ) - Estación'},
+      {char: '冬', meaning: 'Invierno', onyomi: 'トウ', kunyomi: 'ふゆ', example: '冬 (ふゆ) - Invierno'},
+      {char: '夏', meaning: 'Verano', onyomi: 'カ', kunyomi: 'なつ', example: '夏 (なつ) - Verano'},
+      // Trabajo y escuela
+      {char: '仕', meaning: 'Servicio', onyomi: 'シ', kunyomi: 'つか', example: '仕事 (しごと) - Trabajo'},
+      {char: '会', meaning: 'Reunión/Compañía', onyomi: 'カイ', kunyomi: 'あ', example: '会社 (かいしゃ) - Empresa'},
+      {char: '社', meaning: 'Compañía', onyomi: 'シャ', kunyomi: 'やしろ', example: '会社 (かいしゃ) - Empresa'},
+      {char: '図', meaning: 'Diagrama', onyomi: 'ズ', kunyomi: 'ず', example: '図書館 (としょかん) - Biblioteca'},
+      {char: '書', meaning: 'Escritura/Libro', onyomi: 'ショ', kunyomi: 'か', example: '図書館 (としょかん) - Biblioteca'},
+      {char: '館', meaning: 'Edificio', onyomi: 'カン', kunyomi: 'やかた', example: '図書館 (としょかん) - Biblioteca'},
+      {char: '病', meaning: 'Enfermedad', onyomi: 'ビョウ', kunyomi: 'やまい', example: '病院 (びょういん) - Hospital'},
+      {char: '院', meaning: 'Instituto/Clínica', onyomi: 'イン', kunyomi: 'いん', example: '病院 (びょういん) - Hospital'},
+      {char: '銀', meaning: 'Plata', onyomi: 'ギン', kunyomi: 'ぎん', example: '銀行 (ぎんこう) - Banco'},
+      {char: '行', meaning: 'Línea/Banco', onyomi: 'コウ', kunyomi: 'ぎょう', example: '銀行 (ぎんこう) - Banco'},
+      {char: '店', meaning: 'Tienda', onyomi: 'テン', kunyomi: 'みせ', example: '店 (みせ) - Tienda'},
+      {char: '市', meaning: 'Ciudad/Mercado', onyomi: 'シ', kunyomi: 'いち', example: '市場 (いちば) - Mercado'},
+      {char: '場', meaning: 'Lugar', onyomi: 'ジョウ', kunyomi: 'ば', example: '市場 (いちば) - Mercado'},
+      // 500 Kanji adicionales (no repetidos)
+      // Más números y cantidades
+      {char: '億', meaning: 'Cien millones', onyomi: 'オク', kunyomi: 'おく', example: '一億 (いちおく) - Cien millones'},
+      {char: '分', meaning: 'Dividir/Parte', onyomi: 'ブン', kunyomi: 'わ', example: '分け (わけ) - División'},
+      {char: '割', meaning: 'Porcentaje', onyomi: 'ワリ', kunyomi: 'わ', example: '割合 (わりあい) - Proporción'},
+      {char: '倍', meaning: 'Veces (multiplicación)', onyomi: 'バイ', kunyomi: 'ばい', example: '二倍 (にばい) - Doble'},
+      {char: '半', meaning: 'Mitad', onyomi: 'ハン', kunyomi: 'なか', example: '半分 (はんぶん) - Mitad'},
+      {char: '等', meaning: 'Igual', onyomi: 'トウ', kunyomi: 'ひと', example: '一等 (いっとう) - Primera clase'},
+      {char: '余', meaning: 'Exceso/Resto', onyomi: 'ヨ', kunyomi: 'あま', example: '余る (あまる) - Sobrar'},
+      {char: '補', meaning: 'Suplementar', onyomi: 'ホ', kunyomi: 'おぎな', example: '補う (おぎなう) - Completar'},
+      // Emociones adicionales
+      {char: '沢', meaning: 'Muchedumbre', onyomi: 'タク', kunyomi: 'さわ', example: '沢山 (たくさん) - Abundante'},
+      {char: '希', meaning: 'Esperanza', onyomi: 'キ', kunyomi: 'まれ', example: '希望 (きぼう) - Esperanza'},
+      {char: '望', meaning: 'Deseo', onyomi: 'ボウ', kunyomi: 'のぞ', example: '望む (のぞむ) - Desear'},
+      {char: '願', meaning: 'Deseo', onyomi: 'ガン', kunyomi: 'ねが', example: '願う (ねがう) - Desear'},
+      {char: '惑', meaning: 'Confusión', onyomi: 'ワク', kunyomi: 'まど', example: '惑う (まどう) - Confundirse'},
+      {char: '惜', meaning: 'Lástima', onyomi: 'セキ', kunyomi: 'お', example: '惜しい (おしい) - Lamentable'},
+      {char: '穏', meaning: 'Tranquilidad', onyomi: 'オン', kunyomi: 'おだ', example: '穏やか (おだやか) - Tranquilo'},
+      {char: '雑', meaning: 'Miscelánea', onyomi: 'ザツ', kunyomi: 'まじ', example: '雑多 (ざったい) - Variado'},
+      {char: '素', meaning: 'Simple', onyomi: 'ソ', kunyomi: 'す', example: '素直 (すなお) - Honesto'},
+      {char: '朱', meaning: 'Rojo', onyomi: 'シュ', kunyomi: 'あけ', example: '朱色 (あけいろ) - Rojo bermellón'},
+      {char: '銅', meaning: 'Cobre', onyomi: 'ドウ', kunyomi: 'あかがね', example: '銅像 (どうぞう) - Estatua de bronce'},
+      // Escritura y lenguaje adicionales
+      {char: '著', meaning: 'Escrito', onyomi: 'チョ', kunyomi: 'あらわ', example: '著作 (ちょさく) - Obra'},
+      {char: '述', meaning: 'Relatar', onyomi: 'ジュツ', kunyomi: 'の', example: '述べる (のべる) - Relatar'},
+      {char: '記', meaning: 'Registro', onyomi: 'キ', kunyomi: 'しる', example: '記者 (きしゃ) - Reportero'},
+      {char: '号', meaning: 'Número', onyomi: 'ゴウ', kunyomi: 'ごう', example: '第一号 (だいいちごう) - Número uno'},
+      {char: '詞', meaning: 'Palabra', onyomi: 'シ', kunyomi: 'ことば', example: '辞書 (じしょ) - Diccionario'},
+      {char: '句', meaning: 'Frase', onyomi: 'ク', kunyomi: 'く', example: '句読 (くとう) - Puntuación'},
+      {char: '段', meaning: 'Sección', onyomi: 'ダン', kunyomi: 'だん', example: '段階 (だんかい) - Etapa'},
+      {char: '節', meaning: 'Sección', onyomi: 'セツ', kunyomi: 'ふし', example: '節目 (ふしめ) - Hito'},
+      {char: '舌', meaning: 'Lengua', onyomi: 'ゼツ', kunyomi: 'した', example: '舌 (した) - Lengua'},
+      {char: '話', meaning: 'Conversación', onyomi: 'ワ', kunyomi: 'はなし', example: '話す (はなす) - Hablar'},
+      // Movimiento y acción
+      {char: '掃', meaning: 'Barrer', onyomi: 'ソウ', kunyomi: 'はら', example: '掃く (はく) - Barrer'},
+      {char: '拭', meaning: 'Limpiar', onyomi: 'ショク', kunyomi: 'ぬぐ', example: '拭く (ぬぐく) - Limpiar'},
+      {char: '磨', meaning: 'Pulir', onyomi: 'マ', kunyomi: 'みが', example: '磨く (みがく) - Pulir'},
+      {char: '削', meaning: 'Raspar', onyomi: 'サク', kunyomi: 'けず', example: '削る (けずる) - Raspar'},
+      {char: '砕', meaning: 'Romper', onyomi: 'サイ', kunyomi: 'くだ', example: '砕く (くだく) - Romper'},
+      {char: '裂', meaning: 'Rasgadura', onyomi: 'レツ', kunyomi: 'さ', example: '裂ける (さける) - Rasgarse'},
+      {char: '折', meaning: 'Doblar', onyomi: 'セツ', kunyomi: 'おり', example: '折る (おる) - Doblar'},
+      {char: '曲', meaning: 'Curva', onyomi: 'キョク', kunyomi: 'ま', example: '曲がる (まがる) - Curvar'},
+      {char: '転', meaning: 'Rodar', onyomi: 'テン', kunyomi: 'ころ', example: '転がる (ころがる) - Rodar'},
+      {char: '滑', meaning: 'Deslizar', onyomi: 'カツ', kunyomi: 'すべ', example: '滑る (すべる) - Deslizar'},
+      // Naturaleza adicional
+      {char: '泥', meaning: 'Lodo', onyomi: 'デイ', kunyomi: 'どろ', example: '泥 (どろ) - Lodo'},
+      {char: '砂', meaning: 'Arena', onyomi: 'サ', kunyomi: 'すな', example: '砂浜 (すなはま) - Playa de arena'},
+      {char: '岩', meaning: 'Roca', onyomi: 'ガン', kunyomi: 'いわ', example: '岩 (いわ) - Roca'},
+      {char: '崖', meaning: 'Acantilado', onyomi: 'ガイ', kunyomi: 'がけ', example: '崖 (がけ) - Acantilado'},
+      {char: '谷', meaning: 'Valle', onyomi: 'コク', kunyomi: 'たに', example: '谷 (たに) - Valle'},
+      {char: '峰', meaning: 'Pico', onyomi: 'ホウ', kunyomi: 'みね', example: '峰 (みね) - Pico de montaña'},
+      {char: '澤', meaning: 'Pantano', onyomi: 'タク', kunyomi: 'さわ', example: '澤 (さわ) - Pantano'},
+      {char: '沖', meaning: 'Alta mar', onyomi: 'オキ', kunyomi: 'おき', example: '沖縄 (おきなわ) - Okinawa'},
+      {char: '渚', meaning: 'Orilla', onyomi: 'ショ', kunyomi: 'なぎさ', example: '渚 (なぎさ) - Orilla'},
+      {char: '浜', meaning: 'Playa', onyomi: 'ハマ', kunyomi: 'はま', example: '浜 (はま) - Playa'},
+      // Plantas y agricultura
+      {char: '稲', meaning: 'Arroz (planta)', onyomi: 'トウ', kunyomi: 'いね', example: '稲 (いね) - Planta de arroz'},
+      {char: '穀', meaning: 'Grano', onyomi: 'コク', kunyomi: 'くき', example: '穀物 (こくもつ) - Granos'},
+      {char: '菜', meaning: 'Verdura', onyomi: 'サイ', kunyomi: 'な', example: '菜 (な) - Verdura'},
+      {char: '豆', meaning: 'Legumbre', onyomi: 'トウ', kunyomi: 'まめ', example: '豆 (まめ) - Frijol'},
+      {char: '種', meaning: 'Semilla', onyomi: 'シュ', kunyomi: 'たね', example: '種 (たね) - Semilla'},
+      {char: '苗', meaning: 'Plántula', onyomi: 'ビョう', kunyomi: 'なえ', example: '苗 (なえ) - Plántula'},
+      {char: '茎', meaning: 'Tallo', onyomi: 'ケイ', kunyomi: 'くき', example: '茎 (くき) - Tallo'},
+      {char: '繁', meaning: 'Próspero', onyomi: 'ハン', kunyomi: 'しげ', example: '繁盛 (はんせい) - Florecimiento'},
+      {char: '蔓', meaning: 'Enredadera', onyomi: 'マン', kunyomi: 'つる', example: '蔓 (つる) - Enredadera'},
+      {char: '蕾', meaning: 'Capullo', onyomi: 'ライ', kunyomi: 'つぼみ', example: '蕾 (つぼみ) - Capullo'},
+      // Animales adicionales
+      {char: '獣', meaning: 'Animal salvaje', onyomi: 'ジュウ', kunyomi: 'けもの', example: '獣 (けもの) - Bestia'},
+      {char: '蟻', meaning: 'Hormiga', onyomi: 'ギ', kunyomi: 'あり', example: '蟻 (あり) - Hormiga'},
+      {char: '蛇', meaning: 'Serpiente', onyomi: 'ダ', kunyomi: 'へび', example: '蛇 (へび) - Serpiente'},
+      {char: '蛙', meaning: 'Rana', onyomi: 'ア', kunyomi: 'かわず', example: '蛙 (かえる) - Rana'},
+      {char: '蜘', meaning: 'Araña', onyomi: 'シ', kunyomi: 'くも', example: '蜘蛛 (くもの) - Araña'},
+      {char: '蝶', meaning: 'Mariposa', onyomi: 'チョう', kunyomi: 'ちょう', example: '蝶 (ちょう) - Mariposa'},
+      {char: '蛍', meaning: 'Luciérnaga', onyomi: 'ケイ', kunyomi: 'ほたる', example: '蛍 (ほたる) - Luciérnaga'},
+      {char: '蝦', meaning: 'Camarón', onyomi: 'カ', kunyomi: 'えび', example: '蝦 (えび) - Camarón'},
+      {char: '蛎', meaning: 'Ostra', onyomi: 'カキ', kunyomi: 'かき', example: '蛎 (かき) - Ostra'},
+      {char: '蟹', meaning: 'Cangrejo', onyomi: 'カイ', kunyomi: 'かに', example: '蟹 (かに) - Cangrejo'},
+      // Comida adicional
+      {char: '醗', meaning: 'Fermentación', onyomi: 'ハツ', kunyomi: 'はっ', example: '醗酵 (はっこう) - Fermentación'},
+      {char: '醇', meaning: 'Puro', onyomi: 'ジュン', kunyomi: 'すみ', example: '醇厚 (じゅんこう) - Puro y suave'},
+      {char: '醬', meaning: 'Salsa', onyomi: 'ショう', kunyomi: 'ひしお', example: '醬 (ひしお) - Salsa'},
+      {char: '酢', meaning: 'Vinagre', onyomi: 'サク', kunyomi: 'す', example: '酢 (す) - Vinagre'},
+      {char: '酪', meaning: 'Queso', onyomi: 'ラク', kunyomi: 'らく', example: '酪農 (らくのう) - Lechería'},
+      {char: '粉', meaning: 'Polvo', onyomi: 'フン', kunyomi: 'こ', example: '粉 (こ) - Polvo'},
+      {char: '粒', meaning: 'Grano', onyomi: 'リュウ', kunyomi: 'つぶ', example: '粒 (つぶ) - Grano'},
+      {char: '粥', meaning: 'Papilla', onyomi: 'シュク', kunyomi: 'かゆ', example: '粥 (かゆ) - Papilla'},
+      {char: '薄', meaning: 'Delgado', onyomi: 'ハク', kunyomi: 'うす', example: '薄い (うすい) - Delgado'},
+      {char: '濃', meaning: 'Denso', onyomi: 'のう', kunyomi: 'こ', example: '濃い (こい) - Denso'},
+      // Ropa y apariencia
+      {char: '衣', meaning: 'Ropa', onyomi: 'イ', kunyomi: 'ころも', example: '衣 (ころも) - Vestidura'},
+      {char: '袖', meaning: 'Manga', onyomi: 'シュウ', kunyomi: 'そで', example: '袖 (そで) - Manga'},
+      {char: '紐', meaning: 'Cuerda', onyomi: 'チュう', kunyomi: 'ひも', example: '紐 (ひも) - Cuerda'},
+      {char: '帯', meaning: 'Cinta/Banda', onyomi: 'タイ', kunyomi: 'おび', example: '帯 (おび) - Banda'},
+      {char: '冠', meaning: 'Corona', onyomi: 'カン', kunyomi: 'かんむり', example: '冠 (かんむり) - Corona'},
+      {char: '髪', meaning: 'Cabello', onyomi: 'ハツ', kunyomi: 'かみ', example: '髪 (かみ) - Cabello'},
+      {char: '皺', meaning: 'Arruga', onyomi: 'シュウ', kunyomi: 'しわ', example: '皺 (しわ) - Arruga'},
+      {char: '汗', meaning: 'Sudor', onyomi: 'カン', kunyomi: 'あせ', example: '汗 (あせ) - Sudor'},
+      {char: '涙', meaning: 'Lágrima', onyomi: 'ルイ', kunyomi: 'なみだ', example: '涙 (なみだ) - Lágrima'},
+      {char: '血', meaning: 'Sangre', onyomi: 'ケツ', kunyomi: 'ち', example: '血 (ち) - Sangre'},
+      // Enfermedad y medicina
+      {char: '傷', meaning: 'Herida', onyomi: 'ショう', kunyomi: 'きず', example: '傷 (きず) - Herida'},
+      {char: '害', meaning: 'Daño', onyomi: 'ガイ', kunyomi: 'がい', example: '害 (がい) - Daño'},
+      {char: '痛', meaning: 'Dolor', onyomi: 'ツう', kunyomi: 'いた', example: '痛い (いたい) - Doloroso'},
+      {char: '痒', meaning: 'Comezón', onyomi: 'よう', kunyomi: 'かゆ', example: '痒い (かゆい) - Picazón'},
+      {char: '症', meaning: 'Síntoma', onyomi: 'ショう', kunyomi: 'しょう', example: '症状 (しょうじょう) - Síntomas'},
+      {char: '薬', meaning: 'Medicina', onyomi: 'ヤク', kunyomi: 'くすり', example: '薬 (くすり) - Medicina'},
+      {char: '毒', meaning: 'Veneno', onyomi: 'ドク', kunyomi: 'どく', example: '毒 (どく) - Veneno'},
+      {char: '療', meaning: 'Terapia', onyomi: 'リょう', kunyomi: 'りょう', example: '療法 (りょうほう) - Terapia'},
+      {char: '治', meaning: 'Curación', onyomi: 'ジ', kunyomi: 'おさ', example: '治す (なおす) - Curar'},
+      {char: '健', meaning: 'Salud', onyomi: 'ケン', kunyomi: 'すこ', example: '健康 (けんこう) - Salud'},
+      // Educación adicional
+      {char: '授', meaning: 'Enseñar', onyomi: 'ジュ', kunyomi: 'さず', example: '授業 (じゅぎょう) - Clase'},
+      {char: '試', meaning: 'Examen', onyomi: 'シ', kunyomi: 'ため', example: '試験 (しけん) - Examen'},
+      {char: '験', meaning: 'Prueba', onyomi: 'ケン', kunyomi: 'ため', example: '試験 (しけん) - Examen'},
+      {char: '級', meaning: 'Grado', onyomi: 'キュウ', kunyomi: 'きゅう', example: '1級 (いっきゅう) - Grado 1'},
+      {char: '科', meaning: 'Materia', onyomi: 'カ', kunyomi: 'しな', example: '科学 (かがく) - Ciencia'},
+      {char: '目', meaning: 'Materia', onyomi: 'モク', kunyomi: 'め', example: '科目 (かもく) - Asignatura'},
+      {char: '研', meaning: 'Investigación', onyomi: 'ケン', kunyomi: 'と', example: '研究 (けんきゅう) - Investigación'},
+      {char: '究', meaning: 'Profundo', onyomi: 'キュう', kunyomi: 'きわ', example: '研究 (けんきゅう) - Investigación'},
+      {char: '能', meaning: 'Capacidad', onyomi: 'ノう', kunyomi: 'よ', example: '能力 (のうりょく) - Capacidad'},
+      {char: '技', meaning: 'Técnica', onyomi: 'ギ', kunyomi: 'わざ', example: '技術 (ぎじゅつ) - Técnica'},
+      // Construcción y arquitectura
+      {char: '建', meaning: 'Construir', onyomi: 'ケン', kunyomi: 'た', example: '建設 (けんせつ) - Construcción'},
+      {char: '築', meaning: 'Construcción', onyomi: 'チク', kunyomi: 'きず', example: '築く (きずく) - Construir'},
+      {char: '造', meaning: 'Hacer', onyomi: 'ゾう', kunyomi: 'つく', example: '造船 (ぞうせん) - Construcción naval'},
+      {char: '壊', meaning: 'Destruir', onyomi: 'カイ', kunyomi: 'こわ', example: '壊す (こわす) - Destruir'},
+      {char: '崩', meaning: 'Derrumbe', onyomi: 'ホう', kunyomi: 'くず', example: '崩れる (くずれる) - Derrumbarse'},
+      {char: '梁', meaning: 'Viga', onyomi: 'リょう', kunyomi: 'はり', example: '梁 (はり) - Viga'},
+      {char: '柱', meaning: 'Columna', onyomi: 'チュう', kunyomi: 'はしら', example: '柱 (はしら) - Columna'},
+      {char: '縁', meaning: 'Borde', onyomi: 'エン', kunyomi: 'ふち', example: '縁 (ふち) - Borde'},
+      {char: '据', meaning: 'Colocar', onyomi: 'キョ', kunyomi: 'す', example: '据える (すえる) - Instalar'},
+      {char: '敷', meaning: 'Extender', onyomi: 'ショ', kunyomi: 'し', example: '敷く (しく) - Extender'},
+      // Viajes y geografía
+      {char: '航', meaning: 'Navegar', onyomi: 'コう', kunyomi: 'わたり', example: '航海 (こうかい) - Navegación'},
+      {char: '海', meaning: 'Mar', onyomi: 'カイ', kunyomi: 'うみ', example: '海 (うみ) - Mar'},
+      {char: '岸', meaning: 'Orilla', onyomi: 'ガン', kunyomi: 'きし', example: '岸 (きし) - Orilla'},
+      {char: '島', meaning: 'Isla', onyomi: 'トう', kunyomi: 'しま', example: '島 (しま) - Isla'},
+      {char: '洋', meaning: 'Océano', onyomi: 'ヨう', kunyomi: 'よう', example: '洋 (よう) - Océano'},
+      {char: '湖', meaning: 'Lago', onyomi: 'コ', kunyomi: 'みずうみ', example: '湖 (みずうみ) - Lago'},
+      {char: '沼', meaning: 'Pantano', onyomi: 'ショう', kunyomi: 'ぬま', example: '沼 (ぬま) - Pantano'},
+      {char: '溝', meaning: 'Zanja', onyomi: 'コう', kunyomi: 'みぞ', example: '溝 (みぞ) - Zanja'},
+      {char: '堀', meaning: 'Foso', onyomi: 'ホリ', kunyomi: 'ほり', example: '堀 (ほり) - Foso'},
+      {char: '酒', meaning: 'Bebida alcohólica', onyomi: 'シュ', kunyomi: 'さけ', example: '酒 (さけ) - Bebida alcohólica'},
+      // Transporte
+      {char: '輪', meaning: 'Rueda', onyomi: 'リン', kunyomi: 'わ', example: '輪 (わ) - Rueda'},
+      {char: '軸', meaning: 'Eje', onyomi: 'ジク', kunyomi: 'じく', example: '軸 (じく) - Eje'},
+      {char: '走', meaning: 'Correr', onyomi: 'ソう', kunyomi: 'はし', example: '走る (はしる) - Correr'},
+      {char: '路', meaning: 'Camino', onyomi: 'ロ', kunyomi: 'みち', example: '路 (みち) - Camino'},
+      {char: '線', meaning: 'Línea', onyomi: 'セン', kunyomi: 'せん', example: '線 (せん) - Línea'},
+      {char: '点', meaning: 'Punto', onyomi: 'テン', kunyomi: 'てん', example: '点 (てん) - Punto'},
+      {char: '停', meaning: 'Parada', onyomi: 'テイ', kunyomi: 'てい', example: '停車 (ていしゃ) - Parada'},
+      {char: '発', meaning: 'Salida', onyomi: 'ハツ', kunyomi: 'はっ', example: '発車 (はっしゃ) - Salida'},
+      {char: '着', meaning: 'Llegada', onyomi: 'チャク', kunyomi: 'つ', example: '着く (つく) - Llegar'},
+      {char: '搭', meaning: 'Subir', onyomi: 'トう', kunyomi: 'の', example: '搭乗 (とうじょう) - Embarque'},
+      // Trabajo adicional
+      {char: '職', meaning: 'Oficio', onyomi: 'ショク', kunyomi: 'しょく', example: '職業 (しょくぎょう) - Oficio'},
+      {char: '務', meaning: 'Deber', onyomi: 'ム', kunyomi: 'つと', example: '務める (つとめる) - Desempeñar'},
+      {char: '勤', meaning: 'Trabajo', onyomi: 'キン', kunyomi: 'つと', example: '勤務 (きんむ) - Servicio'},
+      {char: '給', meaning: 'Salario', onyomi: 'キュう', kunyomi: 'きゅう', example: '給料 (きゅうりょう) - Salario'},
+      {char: '俸', meaning: 'Paga', onyomi: 'ホう', kunyomi: 'ほう', example: '俸給 (ほうきゅう) - Paga'},
+      {char: '廉', meaning: 'Barato', onyomi: 'レン', kunyomi: 'れん', example: '廉価 (れんか) - Precio bajo'},
+      {char: '安', meaning: 'Barato/Seguridad', onyomi: 'アン', kunyomi: 'やす', example: '安い (やすい) - Barato'},
+      {char: '値', meaning: 'Precio', onyomi: 'チ', kunyomi: 'ね', example: '値段 (ねだん) - Precio'},
+      {char: '賃', meaning: 'Alquiler', onyomi: 'チン', kunyomi: 'ちん', example: '賃金 (ちんぎん) - Salario'},
+      {char: '損', meaning: 'Pérdida', onyomi: 'ソン', kunyomi: 'そん', example: '損 (そん) - Pérdida'},
+      // Dinero y comercio
+      {char: '貨', meaning: 'Mercancía', onyomi: 'カ', kunyomi: 'か', example: '貨物 (かもつ) - Carga'},
+      {char: '幣', meaning: 'Moneda', onyomi: 'ヘイ', kunyomi: 'ぬさ', example: '通貨 (つうか) - Moneda'},
+      {char: '資', meaning: 'Fondos', onyomi: 'シ', kunyomi: 'し', example: '資金 (しきん) - Fondos'},
+      {char: '産', meaning: 'Producto', onyomi: 'サン', kunyomi: 'さん', example: '産業 (さんぎょう) - Industria'},
+      {char: '権', meaning: 'Derecho', onyomi: 'ケン', kunyomi: 'けん', example: '権利 (けんり) - Derecho'},
+      {char: '益', meaning: 'Ganancia', onyomi: 'エキ', kunyomi: 'えき', example: '利益 (りえき) - Ganancia'},
+      {char: '税', meaning: 'Impuesto', onyomi: 'ゼイ', kunyomi: 'ぜい', example: '税 (ぜい) - Impuesto'},
+      {char: '費', meaning: 'Gasto', onyomi: 'ヒ', kunyomi: 'ひ', example: '費用 (ひよう) - Gasto'},
+      {char: '借', meaning: 'Prestar', onyomi: 'シャク', kunyomi: 'か', example: '借金 (しゃっきん) - Deuda'},
+      {char: '債', meaning: 'Deuda', onyomi: 'サイ', kunyomi: 'さい', example: '債務 (さいむ) - Obligación'},
+      // Familia ampliada
+      {char: '嫡', meaning: 'Legítimo', onyomi: 'チャク', kunyomi: 'ちゃく', example: '嫡子 (ちゃくし) - Hijo legítimo'},
+      {char: '婚', meaning: 'Matrimonio', onyomi: 'コン', kunyomi: 'こん', example: '婚約 (こんやく) - Compromiso'},
+      {char: '婿', meaning: 'Yerno', onyomi: 'セイ', kunyomi: 'むこ', example: '婿 (むこ) - Yerno'},
+      {char: '嫁', meaning: 'Nuera', onyomi: 'カ', kunyomi: 'よめ', example: '嫁 (よめ) - Nuera'},
+      {char: '姻', meaning: 'Matrimonio', onyomi: 'イン', kunyomi: 'いん', example: '姻戚 (いんせき) - Parientes políticos'},
+      {char: '氏', meaning: 'Clan/Nombre', onyomi: 'シ', kunyomi: 'うじ', example: '氏名 (しめい) - Nombre completo'},
+      {char: '族', meaning: 'Clan', onyomi: 'ゾク', kunyomi: 'ぞく', example: '民族 (みんぞく) - Etnia'},
+      {char: '代', meaning: 'Generación', onyomi: 'ダイ', kunyomi: 'よ', example: '世代 (せだい) - Generación'},
+      {char: '孰', meaning: 'Quien', onyomi: 'シュク', kunyomi: 'たれ', example: '孰 (たれ) - Quién'},
+      {char: '嗣', meaning: 'Sucesor', onyomi: 'シ', kunyomi: 'つ', example: '嗣子 (しし) - Sucesor'},
+      // Ocio y entretenimiento
+      {char: '棋', meaning: 'Juego de mesa', onyomi: 'キ', kunyomi: 'き', example: '棋譜 (きふ) - Notación de ajedrez'},
+      {char: '盤', meaning: 'Tablero', onyomi: 'バン', kunyomi: 'ばん', example: '盤 (ばん) - Tablero'},
+      {char: '駒', meaning: 'Pieza', onyomi: 'コマ', kunyomi: 'こま', example: '駒 (こま) - Pieza'},
+      {char: '楽', meaning: 'Música', onyomi: 'ガク', kunyomi: 'たの', example: '音楽 (おんがく) - Música'},
+      {char: '弦', meaning: 'Cuerda', onyomi: 'ゲン', kunyomi: 'つる', example: '弦 (つる) - Cuerda'},
+      {char: '奏', meaning: 'Tocar', onyomi: 'ソう', kunyomi: 'かな', example: '奏でる (かなでる) - Tocar'},
+      {char: '鐘', meaning: 'Campana', onyomi: 'ショう', kunyomi: 'かね', example: '鐘 (かね) - Campana'},
+      {char: '鼓', meaning: 'Tambor', onyomi: 'コ', kunyomi: 'つづみ', example: '鼓 (つづみ) - Tambor'},
+      {char: '舞', meaning: 'Danza', onyomi: 'ブ', kunyomi: 'ま', example: '舞う (まう) - Danzar'},
+      {char: '踏', meaning: 'Pisar', onyomi: 'トう', kunyomi: 'ふ', example: '踏む (ふむ) - Pisar'},
+      // Eventos y celebraciones
+      {char: '祝', meaning: 'Felicitación', onyomi: 'シュク', kunyomi: 'しゅく', example: '祝う (いわう) - Celebrar'},
+      {char: '祭', meaning: 'Festival', onyomi: 'サイ', kunyomi: 'まつ', example: '祭 (まつり) - Festival'},
+      {char: '宴', meaning: 'Banquete', onyomi: 'エン', kunyomi: 'うたげ', example: '宴 (うたげ) - Banquete'},
+      {char: '酒', meaning: 'Sake/Alcohol', onyomi: 'シュ', kunyomi: 'さけ', example: '酒 (さけ) - Bebida'},
+      {char: '礼', meaning: 'Ceremonia', onyomi: 'レイ', kunyomi: 'れい', example: '礼儀 (れいぎ) - Etiqueta'},
+      {char: '儀', meaning: 'Ceremonia', onyomi: 'ギ', kunyomi: 'ぎ', example: '儀式 (ぎしき) - Ceremonia'},
+      {char: '恩', meaning: 'Favor', onyomi: 'オン', kunyomi: 'おん', example: '恩 (おん) - Favor'},
+      {char: '義', meaning: 'Justicia', onyomi: 'ギ', kunyomi: 'ぎ', example: '義務 (ぎむ) - Obligación'},
+      {char: '仁', meaning: 'Benevolencia', onyomi: 'ジン', kunyomi: 'じん', example: '仁徳 (じんとく) - Benevolencia'},
+      {char: '勇', meaning: 'Valentía', onyomi: 'ユう', kunyomi: 'いさ', example: '勇敢 (ゆうかん) - Valiente'},
+      // Ciencia y tecnología
+      {char: '科', meaning: 'Materia', onyomi: 'カ', kunyomi: 'か', example: '科学 (かがく) - Ciencia'},
+      {char: '学', meaning: 'Estudio', onyomi: 'ガク', kunyomi: 'まな', example: '学問 (がくもん) - Estudio'},
+      {char: '式', meaning: 'Fórmula', onyomi: 'シキ', kunyomi: 'しき', example: '式 (しき) - Fórmula'},
+      {char: '則', meaning: 'Regla', onyomi: 'ソク', kunyomi: 'のり', example: '法則 (ほうそく) - Ley'},
+      {char: '理', meaning: 'Razón', onyomi: 'リ', kunyomi: 'り', example: '理科 (りか) - Ciencia'},
+      {char: '論', meaning: 'Teoría', onyomi: 'ロン', kunyomi: 'ろん', example: '理論 (りろん) - Teoría'},
+      {char: '証', meaning: 'Prueba', onyomi: 'ショう', kunyomi: 'しょ', example: '証拠 (しょうこ) - Prueba'},
+      {char: '実', meaning: 'Realidad', onyomi: 'ジツ', kunyomi: 'み', example: '実験 (じっけん) - Experimento'},
+      {char: '験', meaning: 'Experiencia', onyomi: 'ケン', kunyomi: 'ため', example: '経験 (けいけん) - Experiencia'},
+      {char: '現', meaning: 'Presente', onyomi: 'ゲン', kunyomi: 'あらわ', example: '現代 (げんだい) - Era moderna'},
+      // Más acciones y verbos
+      {char: '登', meaning: 'Subir', onyomi: 'トう', kunyomi: 'のぼ', example: '登山 (とざん) - Alpinismo'},
+      {char: '降', meaning: 'Bajar', onyomi: 'コう', kunyomi: 'お', example: '下降 (かこう) - Descenso'},
+      {char: '昇', meaning: 'Ascenso', onyomi: 'ショう', kunyomi: 'のぼ', example: '昇進 (しょうしん) - Promoción'},
+      {char: '沈', meaning: 'Hundirse', onyomi: 'チン', kunyomi: 'しず', example: '沈む (しずむ) - Hundirse'},
+      {char: '浮', meaning: 'Flotar', onyomi: 'フ', kunyomi: 'う', example: '浮く (うく) - Flotar'},
+      {char: '漂', meaning: 'Derivar', onyomi: 'ヒょう', kunyomi: 'ただよ', example: '漂流 (ひょうりゅう) - Deriva'},
+      {char: '舞', meaning: 'Danzar', onyomi: 'ブ', kunyomi: 'ま', example: '舞踊 (ぶよう) - Danza'},
+      {char: '揺', meaning: 'Agitar', onyomi: 'ヨう', kunyomi: 'ゆ', example: '揺れる (ゆれる) - Oscilar'},
+      {char: '振', meaning: 'Agitar', onyomi: 'シン', kunyomi: 'ふ', example: '振る (ふる) - Agitar'},
+      {char: '屈', meaning: 'Doblar', onyomi: 'クツ', kunyomi: 'かが', example: '屈む (かがむ) - Agacharse'},
+      // Deportes y diversión
+      {char: '球', meaning: 'Bola', onyomi: 'キュウ', kunyomi: 'たま', example: 'サッカーボール (さっかあぼおる) - Balón'},
+      {char: '試', meaning: 'Intentar', onyomi: 'シ', kunyomi: 'こころ', example: '試す (ためす) - Probar'},
+      {char: '勝', meaning: 'Ganar', onyomi: 'ショウ', kunyomi: 'か', example: '勝つ (かつ) - Ganar'},
+      {char: '負', meaning: 'Perder', onyomi: 'フ', kunyomi: 'ま', example: '負ける (まける) - Perder'},
+      {char: '点', meaning: 'Punto', onyomi: 'テン', kunyomi: 'てん', example: '点数 (てんすう) - Puntuación'},
+      {char: '氷', meaning: 'Hielo', onyomi: 'ヒョウ', kunyomi: 'こ', example: 'アイスホッケー - Hockey sobre hielo'},
+    ];
+
+    const dictionaryData = [
+      // Saludos
+      {jp: 'こんにちは', romaji: 'konnichiha', speech: 'こんにちは', es: 'Hola (día)', category: 'greetings'},
+      {jp: 'おはようございます', romaji: 'ohayou gozaimasu', speech: 'おはようございます', es: 'Buenos días', category: 'greetings'},
+      {jp: 'おはよう', romaji: 'ohayou', speech: 'おはよう', es: 'Buenos días (informal)', category: 'greetings'},
+      {jp: 'こんばんは', romaji: 'konbanha', speech: 'こんばんは', es: 'Buenas noches', category: 'greetings'},
+      {jp: 'さようなら', romaji: 'sayounara', speech: 'さようなら', es: 'Adiós', category: 'greetings'},
+      {jp: 'じゃあね', romaji: 'jaa ne', speech: 'じゃあね', es: 'Hasta luego (informal)', category: 'greetings'},
+      {jp: 'またね', romaji: 'mata ne', speech: 'またね', es: 'Nos vemos', category: 'greetings'},
+      {jp: 'またあした', romaji: 'mata ashita', speech: 'またあした', es: 'Hasta mañana', category: 'greetings'},
+      {jp: 'ありがとう', romaji: 'arigatou', speech: 'ありがとう', es: 'Gracias', category: 'greetings'},
+      {jp: 'ありがとうございます', romaji: 'arigatou gozaimasu', speech: 'ありがとうございます', es: 'Muchas gracias (formal)', category: 'greetings'},
+      {jp: 'すみません', romaji: 'sumimasen', speech: 'すみません', es: 'Disculpe/Perdón', category: 'greetings'},
+      {jp: 'ごめんなさい', romaji: 'gomen nasai', speech: 'ごめんなさい', es: 'Lo siento', category: 'greetings'},
+      {jp: 'はじめまして', romaji: 'hajimemashite', speech: 'はじめまして', es: 'Mucho gusto', category: 'greetings'},
+      {jp: 'よろしくおねがいします', romaji: 'yoroshiku onegaishimasu', speech: 'よろしくおねがいします', es: 'Mucho gusto', category: 'greetings'},
+      {jp: 'おやすみなさい', romaji: 'oyasuminasai', speech: 'おやすみなさい', es: 'Buenas noches (despedida)', category: 'greetings'},
+      {jp: 'いただきます', romaji: 'itadakimasu', speech: 'いただきます', es: 'Buen provecho', category: 'greetings'},
+      {jp: 'ごちそうさまでした', romaji: 'gochisousama deshita', speech: 'ごちそうさまでした', es: 'Gracias por la comida', category: 'greetings'},
+      {jp: 'いってきます', romaji: 'ittekimasu', speech: 'いってきます', es: 'Me voy (despedida)', category: 'greetings'},
+      {jp: 'いってらっしゃい', romaji: 'itterasshai', speech: 'いってらっしゃい', es: 'Que vaya bien', category: 'greetings'},
+      {jp: 'ただいま', romaji: 'tadaima', speech: 'ただいま', es: 'Ya estoy en casa', category: 'greetings'},
+      {jp: 'おかえり', romaji: 'okayeri', speech: 'おかえり', es: 'Bienvenido a casa', category: 'greetings'},
+      {jp: 'ただいません', romaji: 'hazukashii', speech: 'ただいません', es: 'Qué vergüenza', category: 'greetings'},
+      {jp: 'こんにちはー', romaji: 'konnichiha', speech: 'こんにちは', es: 'Hola (entusiasta)', category: 'greetings'},
+      {jp: 'どうも', romaji: 'doumo', speech: 'どうも', es: 'De verdad', category: 'greetings'},
+      {jp: 'えっ', romaji: 'e', speech: 'えっ', es: '¿Qué?', category: 'greetings'},
+      {jp: 'そうですね', romaji: 'sou desu ne', speech: 'そうですね', es: 'Es verdad, ¿eh?', category: 'greetings'},
+      // Números
+      {jp: '一 (いち)', romaji: 'Ichi', es: 'Uno', category: 'numbers'},
+      {jp: '二 (に)', romaji: 'Ni', es: 'Dos', category: 'numbers'},
+      {jp: '三 (さん)', romaji: 'San', es: 'Tres', category: 'numbers'},
+      {jp: '四 (よん/し)', romaji: 'Yon/Shi', es: 'Cuatro', category: 'numbers'},
+      {jp: '五 (ご)', romaji: 'Go', es: 'Cinco', category: 'numbers'},
+      {jp: '六 (ろく)', romaji: 'Roku', es: 'Seis', category: 'numbers'},
+      {jp: '七 (なな/しち)', romaji: 'Nana/Shichi', es: 'Siete', category: 'numbers'},
+      {jp: '八 (はち)', romaji: 'Hachi', es: 'Ocho', category: 'numbers'},
+      {jp: '九 (きゅう/く)', romaji: 'Kyuu/Ku', es: 'Nueve', category: 'numbers'},
+      {jp: '十 (じゅう)', romaji: 'Juu', es: 'Diez', category: 'numbers'},
+      {jp: '十一 (じゅういち)', romaji: 'Juuichi', es: 'Once', category: 'numbers'},
+      {jp: '十二 (じゅうに)', romaji: 'Juuni', es: 'Doce', category: 'numbers'},
+      {jp: '二十 (にじゅう)', romaji: 'Nijuu', es: 'Veinte', category: 'numbers'},
+      {jp: '三十 (さんじゅう)', romaji: 'Sanjuu', es: 'Treinta', category: 'numbers'},
+      {jp: '四十 (よんじゅう)', romaji: 'Yonjuu', es: 'Cuarenta', category: 'numbers'},
+      {jp: '五十 (ごじゅう)', romaji: 'Gojuu', es: 'Cincuenta', category: 'numbers'},
+      {jp: '六十 (ろくじゅう)', romaji: 'Rokujuu', es: 'Sesenta', category: 'numbers'},
+      {jp: '七十 (ななじゅう)', romaji: 'Nanajuu', es: 'Setenta', category: 'numbers'},
+      {jp: '八十 (はちじゅう)', romaji: 'Hachijuu', es: 'Ochenta', category: 'numbers'},
+      {jp: '九十 (きゅうじゅう)', romaji: 'Kyuujuu', es: 'Noventa', category: 'numbers'},
+      {jp: '百 (ひゃく)', romaji: 'Hyaku', es: 'Cien', category: 'numbers'},
+      {jp: '二百 (にひゃく)', romaji: 'Nihyaku', es: 'Doscientos', category: 'numbers'},
+      {jp: '千 (せん)', romaji: 'Sen', es: 'Mil', category: 'numbers'},
+      {jp: '万 (まん)', romaji: 'Man', es: 'Diez mil', category: 'numbers'},
+      {jp: '百万 (ひゃくまん)', romaji: 'Hyakuman', es: 'Un millón', category: 'numbers'},
+      {jp: 'ゼロ/零', romaji: 'Zero', es: 'Cero', category: 'numbers'},
+      {jp: 'マイナス', romaji: 'Mainasu', es: 'Negativo', category: 'numbers'},
+      {jp: 'プラス', romaji: 'Purasu', es: 'Positivo', category: 'numbers'},
+      {jp: '半分 (はんぶん)', romaji: 'Hanbun', es: 'Mitad', category: 'numbers'},
+      {jp: '倍 (ばい)', romaji: 'Bai', es: 'Veces', category: 'numbers'},
+      // Colores
+      {jp: '赤 (あか)', romaji: 'Aka', es: 'Rojo', category: 'colors'},
+      {jp: '青 (あお)', romaji: 'Ao', es: 'Azul', category: 'colors'},
+      {jp: '黄色 (きいろ)', romaji: 'Kiiro', es: 'Amarillo', category: 'colors'},
+      {jp: '緑 (みどり)', romaji: 'Midori', es: 'Verde', category: 'colors'},
+      {jp: '白 (しろ)', romaji: 'Shiro', es: 'Blanco', category: 'colors'},
+      {jp: '黒 (くろ)', romaji: 'Kuro', es: 'Negro', category: 'colors'},
+      {jp: 'ピンク', romaji: 'Pinku', es: 'Rosa', category: 'colors'},
+      {jp: 'オレンジ', romaji: 'Orenji', es: 'Naranja', category: 'colors'},
+      {jp: '紫 (むらさき)', romaji: 'Murasaki', es: 'Morado', category: 'colors'},
+      {jp: '茶色 (ちゃいろ)', romaji: 'Chairo', es: 'Marrón', category: 'colors'},
+      {jp: '灰色 (はいいろ)', romaji: 'Haiiro', es: 'Gris', category: 'colors'},
+      {jp: '薄紫 (うすむらさき)', romaji: 'Usumurasaki', es: 'Lila', category: 'colors'},
+      {jp: '濃い青 (こいあお)', romaji: 'Koiao', es: 'Azul oscuro', category: 'colors'},
+      {jp: '明るい (あかるい)', romaji: 'Akarui', es: 'Brillante', category: 'colors'},
+      {jp: '暗い (くらい)', romaji: 'Kurai', es: 'Oscuro', category: 'colors'},
+      {jp: 'ベージュ', romaji: 'Beeju', es: 'Beige', category: 'colors'},
+      {jp: 'マゼンタ', romaji: 'Mazenta', es: 'Magenta', category: 'colors'},
+      {jp: 'ターコイズ', romaji: 'Taakooizu', es: 'Turquesa', category: 'colors'},
+      // Animales
+      {jp: '猫 (ねこ)', romaji: 'Neko', es: 'Gato', category: 'animals'},
+      {jp: '犬 (いぬ)', romaji: 'Inu', es: 'Perro', category: 'animals'},
+      {jp: '鳥 (とり)', romaji: 'Tori', es: 'Pájaro', category: 'animals'},
+      {jp: '魚 (さかな)', romaji: 'Sakana', es: 'Pez', category: 'animals'},
+      {jp: '馬 (うま)', romaji: 'Uma', es: 'Caballo', category: 'animals'},
+      {jp: '牛 (うし)', romaji: 'Ushi', es: 'Vaca', category: 'animals'},
+      {jp: '豚 (ぶた)', romaji: 'Buta', es: 'Cerdo', category: 'animals'},
+      {jp: '羊 (ひつじ)', romaji: 'Hitsuji', es: 'Oveja', category: 'animals'},
+      {jp: '兎 (うさぎ)', romaji: 'Usagi', es: 'Conejo', category: 'animals'},
+      {jp: '熊 (くま)', romaji: 'Kuma', es: 'Oso', category: 'animals'},
+      {jp: 'ライオン', romaji: 'Raion', es: 'León', category: 'animals'},
+      {jp: 'トラ', romaji: 'Tora', es: 'Tigre', category: 'animals'},
+      {jp: 'ゾウ', romaji: 'Zou', es: 'Elefante', category: 'animals'},
+      {jp: 'キリン', romaji: 'Kirin', es: 'Jirafa', category: 'animals'},
+      {jp: 'ペンギン', romaji: 'Penguin', es: 'Pingüino', category: 'animals'},
+      {jp: 'アリ', romaji: 'Ari', es: 'Hormiga', category: 'animals'},
+      {jp: 'ハチ', romaji: 'Hachi', es: 'Abeja', category: 'animals'},
+      {jp: '蛇 (へび)', romaji: 'Hebi', es: 'Serpiente', category: 'animals'},
+      {jp: 'トカゲ', romaji: 'Tokage', es: 'Lagartija', category: 'animals'},
+      {jp: 'サル', romaji: 'Saru', es: 'Mono', category: 'animals'},
+      {jp: '鹿 (しか)', romaji: 'Shika', es: 'Ciervo', category: 'animals'},
+      {jp: 'オオカミ', romaji: 'Ookami', es: 'Lobo', category: 'animals'},
+      {jp: 'キツネ', romaji: 'Kitsune', es: 'Zorro', category: 'animals'},
+      {jp: 'コウモリ', romaji: 'Koumori', es: 'Murciélago', category: 'animals'},
+      {jp: 'クジラ', romaji: 'Kujira', es: 'Ballena', category: 'animals'},
+      {jp: 'イルカ', romaji: 'Iruka', es: 'Delfín', category: 'animals'},
+      {jp: 'カニ', romaji: 'Kani', es: 'Cangrejo', category: 'animals'},
+      {jp: 'エビ', romaji: 'Ebi', es: 'Camarón', category: 'animals'},
+      {jp: 'タコ', romaji: 'Tako', es: 'Pulpo', category: 'animals'},
+      // Comida
+      {jp: 'ご飯 (ごはん)', romaji: 'Gohan', es: 'Arroz/Comida', category: 'food'},
+      {jp: '寿司 (すし)', romaji: 'Sushi', es: 'Sushi', category: 'food'},
+      {jp: 'ラーメン', romaji: 'Raamen', es: 'Ramen', category: 'food'},
+      {jp: '味噌汁 (みそしる)', romaji: 'Misoshiru', es: 'Sopa de miso', category: 'food'},
+      {jp: '天ぷら (てんぷら)', romaji: 'Tempura', es: 'Tempura', category: 'food'},
+      {jp: '刺身 (さしみ)', romaji: 'Sashimi', es: 'Sashimi', category: 'food'},
+      {jp: '餃子 (ぎょうざ)', romaji: 'Gyouza', es: 'Gyoza', category: 'food'},
+      {jp: 'うどん', romaji: 'Udon', es: 'Udon', category: 'food'},
+      {jp: 'そば', romaji: 'Soba', es: 'Soba', category: 'food'},
+      {jp: '焼き鳥 (やきとり)', romaji: 'Yakitori', es: 'Yakitori', category: 'food'},
+      {jp: '弁当 (べんとう)', romaji: 'Bentou', es: 'Bento', category: 'food'},
+      {jp: 'オムライス', romaji: 'Omuriasu', es: 'Omelette de arroz', category: 'food'},
+      {jp: 'とんかつ', romaji: 'Tonkatsu', es: 'Chuleta de cerdo', category: 'food'},
+      {jp: 'カレー', romaji: 'Karee', es: 'Curry', category: 'food'},
+      {jp: 'パスタ', romaji: 'Pasuta', es: 'Pasta', category: 'food'},
+      {jp: 'ハンバーグ', romaji: 'Hanbaagu', es: 'Hamburguesa', category: 'food'},
+      {jp: 'フライドチキン', romaji: 'Furaido chikin', es: 'Pollo frito', category: 'food'},
+      {jp: 'ピザ', romaji: 'Piza', es: 'Pizza', category: 'food'},
+      {jp: 'サンドイッチ', romaji: 'Sandoitchi', es: 'Sándwich', category: 'food'},
+      {jp: 'パン', romaji: 'Pan', es: 'Pan', category: 'food'},
+      {jp: 'ケーキ', romaji: 'Keeки', es: 'Pastel', category: 'food'},
+      {jp: 'アイスクリーム', romaji: 'Aisu kurimu', es: 'Helado', category: 'food'},
+      {jp: 'コーヒー', romaji: 'Koohii', es: 'Café', category: 'food'},
+      {jp: 'お茶 (おちゃ)', romaji: 'Ocha', es: 'Té', category: 'food'},
+      {jp: 'ジュース', romaji: 'Jusu', es: 'Jugo', category: 'food'},
+      {jp: 'ビール', romaji: 'Biiru', es: 'Cerveza', category: 'food'},
+      {jp: 'ワイン', romaji: 'Wain', es: 'Vino', category: 'food'},
+      {jp: '水 (みず)', romaji: 'Mizu', es: 'Agua', category: 'food'},
+      {jp: '牛乳 (ぎゅうにゅう)', romaji: 'Gyuunyuu', es: 'Leche', category: 'food'},
+      {jp: 'チーズ', romaji: 'Chiizu', es: 'Queso', category: 'food'},
+      {jp: 'バター', romaji: 'Bata', es: 'Mantequilla', category: 'food'},
+      {jp: 'ジャム', romaji: 'Jamu', es: 'Mermelada', category: 'food'},
+      {jp: 'ハチミツ', romaji: 'Hachimitsu', es: 'Miel', category: 'food'},
+      {jp: '卵 (たまご)', romaji: 'Tamago', es: 'Huevo', category: 'food'},
+      {jp: 'トマト', romaji: 'Tomato', es: 'Tomate', category: 'food'},
+      {jp: 'レタス', romaji: 'Retasu', es: 'Lechuga', category: 'food'},
+      {jp: 'ニンジン', romaji: 'Ninjin', es: 'Zanahoria', category: 'food'},
+      {jp: 'タマネギ', romaji: 'Tamanegi', es: 'Cebolla', category: 'food'},
+      {jp: 'ジャガイモ', romaji: 'Jagaimo', es: 'Papa', category: 'food'},
+      {jp: 'トウモロコシ', romaji: 'Toumorokoshi', es: 'Maíz', category: 'food'},
+      {jp: 'リンゴ', romaji: 'Ringo', es: 'Manzana', category: 'food'},
+      {jp: 'ミカン', romaji: 'Mikan', es: 'Mandarina', category: 'food'},
+      {jp: 'バナナ', romaji: 'Banana', es: 'Plátano', category: 'food'},
+      {jp: 'ブドウ', romaji: 'Budou', es: 'Uva', category: 'food'},
+      {jp: 'イチゴ', romaji: 'Ichigo', es: 'Fresa', category: 'food'},
+      {jp: 'スイカ', romaji: 'Suika', es: 'Sandía', category: 'food'},
+      {jp: 'メロン', romaji: 'Meron', es: 'Melón', category: 'food'},
+      {jp: '塩 (しお)', romaji: 'Shio', es: 'Sal', category: 'food'},
+      {jp: '砂糖 (さとう)', romaji: 'Satou', es: 'Azúcar', category: 'food'},
+      {jp: 'コショウ', romaji: 'Koshou', es: 'Pimienta', category: 'food'},
+      // Familia
+      {jp: '家族 (かぞく)', romaji: 'Kazoku', es: 'Familia', category: 'family'},
+      {jp: '父 (ちち)', romaji: 'Chichi', es: 'Padre (propio)', category: 'family'},
+      {jp: 'お父さん (おとうさん)', romaji: 'Otousan', es: 'Padre (formal)', category: 'family'},
+      {jp: 'パパ', romaji: 'Papa', es: 'Papá', category: 'family'},
+      {jp: '母 (はは)', romaji: 'Haha', es: 'Madre (propia)', category: 'family'},
+      {jp: 'お母さん (おかあさん)', romaji: 'Okaasan', es: 'Madre (formal)', category: 'family'},
+      {jp: 'ママ', romaji: 'Mama', es: 'Mamá', category: 'family'},
+      {jp: '兄 (あに)', romaji: 'Ani', es: 'Hermano mayor', category: 'family'},
+      {jp: 'お兄さん (おにいさん)', romaji: 'Oniisan', es: 'Hermano mayor (formal)', category: 'family'},
+      {jp: '姉 (あね)', romaji: 'Ane', es: 'Hermana mayor', category: 'family'},
+      {jp: 'お姉さん (おねえさん)', romaji: 'Oneesan', es: 'Hermana mayor (formal)', category: 'family'},
+      {jp: '弟 (おとうと)', romaji: 'Otouto', es: 'Hermano menor', category: 'family'},
+      {jp: '妹 (いもうと)', romaji: 'Imouto', es: 'Hermana menor', category: 'family'},
+      {jp: '祖父 (そふ)', romaji: 'Sofu', es: 'Abuelo (propio)', category: 'family'},
+      {jp: 'おじいさん', romaji: 'Ojiisan', es: 'Abuelo (formal)', category: 'family'},
+      {jp: '祖母 (そぼ)', romaji: 'Sobo', es: 'Abuela (propia)', category: 'family'},
+      {jp: 'おばあさん', romaji: 'Obaasan', es: 'Abuela (formal)', category: 'family'},
+      {jp: '伯父 (はくふ)', romaji: 'Hakufu', es: 'Tío (hermano del padre)', category: 'family'},
+      {jp: 'おじさん', romaji: 'Ojisan', es: 'Tío', category: 'family'},
+      {jp: '伯母 (はくぼ)', romaji: 'Hakubo', es: 'Tía (hermana del padre)', category: 'family'},
+      {jp: 'おばさん', romaji: 'Obasan', es: 'Tía', category: 'family'},
+      {jp: '従兄弟 (いとこ)', romaji: 'Itoko', es: 'Primo/Prima', category: 'family'},
+      {jp: '子供 (こども)', romaji: 'Kodomo', es: 'Hijo/Niño', category: 'family'},
+      {jp: '息子 (むすこ)', romaji: 'Musuko', es: 'Hijo', category: 'family'},
+      {jp: '娘 (むすめ)', romaji: 'Musume', es: 'Hija', category: 'family'},
+      {jp: '夫 (おっと)', romaji: 'Otto', es: 'Esposo (propio)', category: 'family'},
+      {jp: 'ご主人 (ごしゅじん)', romaji: 'Goshujin', es: 'Esposo (formal)', category: 'family'},
+      {jp: '妻 (つま)', romaji: 'Tsuma', es: 'Esposa (propia)', category: 'family'},
+      {jp: 'ご夫人 (ごふじん)', romaji: 'Gofujin', es: 'Esposa (formal)', category: 'family'},
+      {jp: '孫 (まご)', romaji: 'Mago', es: 'Nieto/Nieta', category: 'family'},
+      {jp: '親 (おや)', romaji: 'Oya', es: 'Padres/Parientes', category: 'family'},
+      // Tiempo
+      {jp: '今日 (きょう)', romaji: 'Kyou', es: 'Hoy', category: 'time'},
+      {jp: '明日 (あした)', romaji: 'Ashita', es: 'Mañana', category: 'time'},
+      {jp: '昨日 (きのう)', romaji: 'Kinou', es: 'Ayer', category: 'time'},
+      {jp: '朝 (あさ)', romaji: 'Asa', es: 'Mañana (hora)', category: 'time'},
+      {jp: '昼 (ひる)', romaji: 'Hiru', es: 'Mediodía', category: 'time'},
+      {jp: '夜 (よる)', romaji: 'Yoru', es: 'Noche', category: 'time'},
+      {jp: '今 (いま)', romaji: 'Ima', es: 'Ahora', category: 'time'},
+      {jp: '週末 (しゅうまつ)', romaji: 'Shuumatsu', es: 'Fin de semana', category: 'time'},
+      {jp: '毎日 (まいにち)', romaji: 'Mainichi', es: 'Todos los días', category: 'time'},
+      {jp: '時間 (じかん)', romaji: 'Jikan', es: 'Tiempo/Hora', category: 'time'},
+      {jp: '分 (ふん)', romaji: 'Fun', es: 'Minuto', category: 'time'},
+      {jp: '秒 (びょう)', romaji: 'Byou', es: 'Segundo', category: 'time'},
+      {jp: '午前 (ごぜん)', romaji: 'Gozen', es: 'Mañana (AM)', category: 'time'},
+      {jp: '午後 (ごご)', romaji: 'Gogo', es: 'Tarde (PM)', category: 'time'},
+      {jp: '深夜 (しんや)', romaji: 'Shinya', es: 'Medianoche', category: 'time'},
+      {jp: '夜中 (よなか)', romaji: 'Yonaka', es: 'En medio de la noche', category: 'time'},
+      {jp: '一週間 (いっしゅうかん)', romaji: 'Isshukan', es: 'Una semana', category: 'time'},
+      {jp: '二週間 (にしゅうかん)', romaji: 'Nishukan', es: 'Dos semanas', category: 'time'},
+      {jp: '一ヶ月 (いっかげつ)', romaji: 'Ikkagetsu', es: 'Un mes', category: 'time'},
+      {jp: '一年 (いちねん)', romaji: 'Ichinen', es: 'Un año', category: 'time'},
+      {jp: '世紀 (せいき)', romaji: 'Seiki', es: 'Siglo', category: 'time'},
+      {jp: '時刻 (じこく)', romaji: 'Jikoku', es: 'Hora del día', category: 'time'},
+      {jp: '季節 (きせつ)', romaji: 'Kisetsu', es: 'Estación', category: 'time'},
+      {jp: '春 (はる)', romaji: 'Haru', es: 'Primavera', category: 'time'},
+      {jp: '夏 (なつ)', romaji: 'Natsu', es: 'Verano', category: 'time'},
+      {jp: '秋 (あき)', romaji: 'Aki', es: 'Otoño', category: 'time'},
+      {jp: '冬 (ふゆ)', romaji: 'Fuyu', es: 'Invierno', category: 'time'},
+      {jp: '月曜日 (げつようび)', romaji: 'Getsu youbi', es: 'Lunes', category: 'time'},
+      {jp: '火曜日 (かようび)', romaji: 'Ka youbi', es: 'Martes', category: 'time'},
+      {jp: '水曜日 (すいようび)', romaji: 'Sui youbi', es: 'Miércoles', category: 'time'},
+      {jp: '木曜日 (もくようび)', romaji: 'Moku youbi', es: 'Jueves', category: 'time'},
+      {jp: '金曜日 (きんようび)', romaji: 'Kin youbi', es: 'Viernes', category: 'time'},
+      {jp: '土曜日 (どようび)', romaji: 'Do youbi', es: 'Sábado', category: 'time'},
+      {jp: '日曜日 (にちようび)', romaji: 'Nichi youbi', es: 'Domingo', category: 'time'},
+      {jp: '正月 (しょうがつ)', romaji: 'Shougatsu', es: 'Año Nuevo', category: 'time'},
+      {jp: 'クリスマス', romaji: 'Kurisumasu', es: 'Navidad', category: 'time'},
+      // Verbos
+      {jp: '食べる (たべる)', romaji: 'Taberu', es: 'Comer', category: 'verbs'},
+      {jp: '飲む (のむ)', romaji: 'Nomu', es: 'Beber', category: 'verbs'},
+      {jp: '見る (みる)', romaji: 'Miru', es: 'Ver', category: 'verbs'},
+      {jp: '聞く (きく)', romaji: 'Kiku', es: 'Escuchar', category: 'verbs'},
+      {jp: '話す (はなす)', romaji: 'Hanasu', es: 'Hablar', category: 'verbs'},
+      {jp: '読む (よむ)', romaji: 'Yomu', es: 'Leer', category: 'verbs'},
+      {jp: '書く (かく)', romaji: 'Kaku', es: 'Escribir', category: 'verbs'},
+      {jp: '行く (いく)', romaji: 'Iku', es: 'Ir', category: 'verbs'},
+      {jp: '来る (くる)', romaji: 'Kuru', es: 'Venir', category: 'verbs'},
+      {jp: '勉強する (べんきょうする)', romaji: 'Benkyou suru', es: 'Estudiar', category: 'verbs'},
+      {jp: '作る (つくる)', romaji: 'Tsukuru', es: 'Hacer/Crear', category: 'verbs'},
+      {jp: '買う (かう)', romaji: 'Kau', es: 'Comprar', category: 'verbs'},
+      {jp: '売る (うる)', romaji: 'Uru', es: 'Vender', category: 'verbs'},
+      {jp: '与える (あたえる)', romaji: 'Ataeru', es: 'Dar', category: 'verbs'},
+      {jp: '受け取る (うけとる)', romaji: 'Uketoru', es: 'Recibir', category: 'verbs'},
+      {jp: '探す (さがす)', romaji: 'Sagasu', es: 'Buscar', category: 'verbs'},
+      {jp: '見つける (みつける)', romaji: 'Mitsukeru', es: 'Encontrar', category: 'verbs'},
+      {jp: '失う (うしなう)', romaji: 'Ushinau', es: 'Perder', category: 'verbs'},
+      {jp: '助ける (たすける)', romaji: 'Tasukeru', es: 'Ayudar', category: 'verbs'},
+      {jp: '教える (おしえる)', romaji: 'Oshieru', es: 'Enseñar', category: 'verbs'},
+      {jp: '学ぶ (まなぶ)', romaji: 'Manabu', es: 'Aprender', category: 'verbs'},
+      {jp: '思う (おもう)', romaji: 'Omou', es: 'Pensar', category: 'verbs'},
+      {jp: '知る (しる)', romaji: 'Shiru', es: 'Saber', category: 'verbs'},
+      {jp: '信じる (しんじる)', romaji: 'Shinjiru', es: 'Creer', category: 'verbs'},
+      {jp: '好む (このむ)', romaji: 'Konomu', es: 'Preferir', category: 'verbs'},
+      {jp: '嫌う (きらう)', romaji: 'Kirau', es: 'Detestar', category: 'verbs'},
+      {jp: '愛する (あいする)', romaji: 'Aisuru', es: 'Amar', category: 'verbs'},
+      {jp: '笑う (わらう)', romaji: 'Warau', es: 'Reír', category: 'verbs'},
+      {jp: '泣く (なく)', romaji: 'Naku', es: 'Llorar', category: 'verbs'},
+      {jp: '歌う (うたう)', romaji: 'Utau', es: 'Cantar', category: 'verbs'},
+      {jp: '踊る (おどる)', romaji: 'Odoru', es: 'Bailar', category: 'verbs'},
+      {jp: '遊ぶ (あそぶ)', romaji: 'Asobu', es: 'Jugar', category: 'verbs'},
+      {jp: '寝る (ねる)', romaji: 'Neru', es: 'Dormir', category: 'verbs'},
+      {jp: '起きる (おきる)', romaji: 'Okiru', es: 'Despertar', category: 'verbs'},
+      {jp: '起こす (おこす)', romaji: 'Okosu', es: 'Despertar (a alguien)', category: 'verbs'},
+      {jp: '座る (すわる)', romaji: 'Suwaru', es: 'Sentarse', category: 'verbs'},
+      {jp: '立つ (たつ)', romaji: 'Tatsu', es: 'Pararse', category: 'verbs'},
+      {jp: '歩く (あるく)', romaji: 'Aruku', es: 'Caminar', category: 'verbs'},
+      {jp: '走る (はしる)', romaji: 'Hashiru', es: 'Correr', category: 'verbs'},
+      {jp: '飛ぶ (とぶ)', romaji: 'Tobu', es: 'Volar', category: 'verbs'},
+      {jp: '泳ぐ (およぐ)', romaji: 'Oyogu', es: 'Nadar', category: 'verbs'},
+      {jp: '乗る (のる)', romaji: 'Noru', es: 'Subir (a)', category: 'verbs'},
+      {jp: '降りる (おりる)', romaji: 'Oriru', es: 'Bajar (de)', category: 'verbs'},
+      {jp: '止まる (とまる)', romaji: 'Tomaru', es: 'Parar', category: 'verbs'},
+      {jp: '止める (とめる)', romaji: 'Tomeru', es: 'Detener', category: 'verbs'},
+      {jp: '開ける (あける)', romaji: 'Akeru', es: 'Abrir', category: 'verbs'},
+      {jp: '閉じる (とじる)', romaji: 'Tojiru', es: 'Cerrar', category: 'verbs'},
+      {jp: '入る (はいる)', romaji: 'Hairu', es: 'Entrar', category: 'verbs'},
+      {jp: '出る (でる)', romaji: 'Deru', es: 'Salir', category: 'verbs'},
+      {jp: '上がる (あがる)', romaji: 'Agaru', es: 'Subir', category: 'verbs'},
+      {jp: '下がる (さがる)', romaji: 'Sagaru', es: 'Bajar', category: 'verbs'},
+      {jp: '持つ (もつ)', romaji: 'Motsu', es: 'Llevar/Tener', category: 'verbs'},
+      {jp: '置く (おく)', romaji: 'Oku', es: 'Poner', category: 'verbs'},
+      {jp: '取る (とる)', romaji: 'Toru', es: 'Tomar', category: 'verbs'},
+      {jp: '投げる (なげる)', romaji: 'Nageru', es: 'Lanzar', category: 'verbs'},
+      {jp: '捕まえる (つかまえる)', romaji: 'Tsukumaeru', es: 'Atrapar', category: 'verbs'},
+      {jp: '呼ぶ (よぶ)', romaji: 'Yobu', es: 'Llamar', category: 'verbs'},
+      {jp: '返す (かえす)', romaji: 'Kaesu', es: 'Devolver', category: 'verbs'},
+      {jp: '待つ (まつ)', romaji: 'Matsu', es: 'Esperar', category: 'verbs'},
+      {jp: '続ける (つづける)', romaji: 'Tsuzukeru', es: 'Continuar', category: 'verbs'},
+      {jp: '始める (はじめる)', romaji: 'Hajimeru', es: 'Comenzar', category: 'verbs'},
+      {jp: '終わる (おわる)', romaji: 'Owaru', es: 'Terminar', category: 'verbs'},
+      {jp: 'できる', romaji: 'Dekiru', es: 'Poder/Ser capaz', category: 'verbs'},
+      {jp: 'なる', romaji: 'Naru', es: 'Llegar a ser/Volverse', category: 'verbs'},
+      {jp: 'いる', romaji: 'Iru', es: 'Estar (existir)', category: 'verbs'},
+      {jp: 'ある', romaji: 'Aru', es: 'Haber/Existir', category: 'verbs'},
+      {jp: 'する', romaji: 'Suru', es: 'Hacer', category: 'verbs'},
+      {jp: 'いく', romaji: 'Iku', es: 'Ir', category: 'verbs'},
+      // Más palabras - Profesiones
+      {jp: '医者 (いしゃ)', romaji: 'Isha', es: 'Doctor', category: 'verbs'},
+      {jp: '看護婦 (かんごふ)', romaji: 'Kangofu', es: 'Enfermera', category: 'verbs'},
+      {jp: '教師 (きょうし)', romaji: 'Kyoushi', es: 'Profesor', category: 'verbs'},
+      {jp: '弁護士 (べんごし)', romaji: 'Bengoshi', es: 'Abogado', category: 'verbs'},
+      {jp: 'エンジニア', romaji: 'Enjinia', es: 'Ingeniero', category: 'verbs'},
+      {jp: 'シェフ', romaji: 'Shefu', es: 'Chef', category: 'verbs'},
+      {jp: 'アーティスト', romaji: 'Aatisuto', es: 'Artista', category: 'verbs'},
+      {jp: 'ミュージシャン', romaji: 'Myuujishian', es: 'Músico', category: 'verbs'},
+      // Más palabras - Deportes
+      {jp: 'サッカー', romaji: 'Sakkaa', es: 'Fútbol', category: 'food'},
+      {jp: 'テニス', romaji: 'Tenisu', es: 'Tenis', category: 'food'},
+      {jp: 'バスケットボール', romaji: 'Basuketto booru', es: 'Baloncesto', category: 'food'},
+      {jp: '野球 (やきゅう)', romaji: 'Yakyuu', es: 'Béisbol', category: 'food'},
+      {jp: 'ボクシング', romaji: 'Bokushingu', es: 'Boxeo', category: 'food'},
+      {jp: '相撲 (すもう)', romaji: 'Sumou', es: 'Sumo', category: 'food'},
+      {jp: 'スキー', romaji: 'Sukii', es: 'Esquí', category: 'food'},
+      {jp: 'スケート', romaji: 'Sukeeto', es: 'Patinaje', category: 'food'},
+      {jp: 'ヨガ', romaji: 'Yoga', es: 'Yoga', category: 'food'},
+      {jp: '登山 (とざん)', romaji: 'Tozan', es: 'Montañismo', category: 'food'},
+      // Más palabras - Clima y naturaleza
+      {jp: '天気 (てんき)', romaji: 'Tenki', es: 'Clima', category: 'time'},
+      {jp: '晴れ (はれ)', romaji: 'Hare', es: 'Despejado', category: 'time'},
+      {jp: '曇り (くもり)', romaji: 'Kumori', es: 'Nublado', category: 'time'},
+      {jp: '雨 (あめ)', romaji: 'Ame', es: 'Lluvia', category: 'time'},
+      {jp: '雪 (ゆき)', romaji: 'Yuki', es: 'Nieve', category: 'time'},
+      {jp: '風 (かぜ)', romaji: 'Kaze', es: 'Viento', category: 'time'},
+      {jp: '雲 (くも)', romaji: 'Kumo', es: 'Nube', category: 'time'},
+      {jp: '太陽 (たいよう)', romaji: 'Taiyou', es: 'Sol', category: 'time'},
+      {jp: '月 (つき)', romaji: 'Tsuki', es: 'Luna', category: 'time'},
+      {jp: '星 (ほし)', romaji: 'Hoshi', es: 'Estrella', category: 'time'},
+      // Más palabras - Tecnología
+      {jp: 'コンピュータ', romaji: 'Konpyuuta', es: 'Computadora', category: 'food'},
+      {jp: 'スマートフォン', romaji: 'Sumaato fon', es: 'Smartphone', category: 'food'},
+      {jp: 'インターネット', romaji: 'Intaanetto', es: 'Internet', category: 'food'},
+      {jp: 'ウェブサイト', romaji: 'Webu saito', es: 'Sitio web', category: 'food'},
+      {jp: 'メール', romaji: 'Meeru', es: 'Email', category: 'food'},
+      {jp: 'アプリ', romaji: 'Apuri', es: 'Aplicación', category: 'food'},
+      {jp: 'ビデオ', romaji: 'Bideo', es: 'Video', category: 'food'},
+      {jp: '音声 (おんせい)', romaji: 'Onsei', es: 'Audio', category: 'food'},
+      {jp: 'ゲーム', romaji: 'Geemu', es: 'Juego', category: 'food'},
+      {jp: 'テレビ', romaji: 'Terebi', es: 'Televisión', category: 'food'},
+      // Más palabras - Viajes
+      {jp: 'ホテル', romaji: 'Hoteru', es: 'Hotel', category: 'time'},
+      {jp: '旅行 (りょこう)', romaji: 'Ryokou', es: 'Viaje', category: 'time'},
+      {jp: '飛行機 (ひこうき)', romaji: 'Hikouki', es: 'Avión', category: 'time'},
+      {jp: '電車 (でんしゃ)', romaji: 'Densha', es: 'Tren', category: 'time'},
+      {jp: 'バス', romaji: 'Basu', es: 'Autobús', category: 'time'},
+      {jp: 'タクシー', romaji: 'Takushii', es: 'Taxi', category: 'time'},
+      {jp: '地下鉄 (ちかてつ)', romaji: 'Chikatetsu', es: 'Metro', category: 'time'},
+      {jp: 'チケット', romaji: 'Chiketto', es: 'Boleto', category: 'time'},
+      {jp: 'パスポート', romaji: 'Pasupoto', es: 'Pasaporte', category: 'time'},
+      {jp: '両替 (りょうがえ)', romaji: 'Ryougae', es: 'Cambio de dinero', category: 'time'},
+      // Más palabras - Emociones y sentimientos
+      {jp: '幸せ (しあわせ)', romaji: 'Shiawase', es: 'Felicidad', category: 'greetings'},
+      {jp: '悲しい (かなしい)', romaji: 'Kanashii', es: 'Triste', category: 'greetings'},
+      {jp: '怖い (こわい)', romaji: 'Kowai', es: 'Asustado', category: 'greetings'},
+      {jp: '嬉しい (うれしい)', romaji: 'Ureshii', es: 'Contento', category: 'greetings'},
+      {jp: '退屈 (たいくつ)', romaji: 'Taikutsu', es: 'Aburrimiento', category: 'greetings'},
+      {jp: 'ストレス', romaji: 'Sutoreso', es: 'Estrés', category: 'greetings'},
+      {jp: '疲れた (つかれた)', romaji: 'Tsukareta', es: 'Cansado', category: 'greetings'},
+      {jp: '興奮 (こうふん)', romaji: 'Koufun', es: 'Excitación', category: 'greetings'},
+      {jp: '混乱 (こんらん)', romaji: 'Konran', es: 'Confusión', category: 'greetings'},
+      {jp: '安心 (あんしん)', romaji: 'Anshin', es: 'Tranquilidad', category: 'greetings'},
+      // Más palabras - Objetos comunes
+      {jp: 'ペン', romaji: 'Pen', es: 'Bolígrafo', category: 'food'},
+      {jp: '鉛筆 (えんぴつ)', romaji: 'Enpitsu', es: 'Lápiz', category: 'food'},
+      {jp: 'ノート', romaji: 'Nooto', es: 'Libreta', category: 'food'},
+      {jp: '本 (ほん)', romaji: 'Hon', es: 'Libro', category: 'food'},
+      {jp: '雑誌 (ざっし)', romaji: 'Zasshi', es: 'Revista', category: 'food'},
+      {jp: '新聞 (しんぶん)', romaji: 'Shinbun', es: 'Periódico', category: 'food'},
+      {jp: 'カメラ', romaji: 'Kamera', es: 'Cámara', category: 'food'},
+      {jp: '時計 (とけい)', romaji: 'Tokei', es: 'Reloj', category: 'food'},
+      {jp: '眼鏡 (めがね)', romaji: 'Megane', es: 'Gafas', category: 'food'},
+      {jp: 'バッグ', romaji: 'Baggu', es: 'Bolsa', category: 'food'},
+      // Más palabras - Ropa
+      {jp: 'シャツ', romaji: 'Shatsu', es: 'Camisa', category: 'food'},
+      {jp: 'ズボン', romaji: 'Zubon', es: 'Pantalón', category: 'food'},
+      {jp: 'スカート', romaji: 'Sukaato', es: 'Falda', category: 'food'},
+      {jp: 'ドレス', romaji: 'Doresu', es: 'Vestido', category: 'food'},
+      {jp: '靴 (くつ)', romaji: 'Kutsu', es: 'Zapatos', category: 'food'},
+      {jp: '帽子 (ぼうし)', romaji: 'Boushi', es: 'Sombrero', category: 'food'},
+      {jp: 'スカーフ', romaji: 'Sukafu', es: 'Bufanda', category: 'food'},
+      {jp: '手袋 (てぶくろ)', romaji: 'Tebukuro', es: 'Guantes', category: 'food'},
+      {jp: 'セーター', romaji: 'Seetaa', es: 'Suéter', category: 'food'},
+      {jp: 'ジャケット', romaji: 'Jaketto', es: 'Chaqueta', category: 'food'},
+      // Más palabras - Acciones diarias
+      {jp: 'シャワーを浴びる (あびる)', romaji: 'Shawaa wo abiru', es: 'Tomar una ducha', category: 'verbs'},
+      {jp: 'お風呂に入る (はいる)', romaji: 'Ofuro ni hairu', es: 'Tomar un baño', category: 'verbs'},
+      {jp: '歯を磨く (みがく)', romaji: 'Ha wo migaku', es: 'Cepillarse los dientes', category: 'verbs'},
+      {jp: '髪を洗う (あらう)', romaji: 'Kami wo arau', es: 'Lavar el cabello', category: 'verbs'},
+      {jp: '化粧する (けしょうする)', romaji: 'Keshou suru', es: 'Maquillarse', category: 'verbs'},
+      {jp: '洋服を着る (きる)', romaji: 'Youfuku wo kiru', es: 'Ponerse ropa', category: 'verbs'},
+      {jp: '靴を履く (はく)', romaji: 'Kutsu wo haku', es: 'Ponerse zapatos', category: 'verbs'},
+      {jp: '朝食を食べる (たべる)', romaji: 'Choushoku wo taberu', es: 'Desayunar', category: 'verbs'},
+      {jp: '昼食を食べる (たべる)', romaji: 'Chuushoku wo taberu', es: 'Almorzar', category: 'verbs'},
+      {jp: '夕食を食べる (たべる)', romaji: 'Yuushoku wo taberu', es: 'Cenar', category: 'verbs'},
+    ];
+
+    // ============ STATE ============
+    let currentUser = null;
+    let users = [];
+    let selectedAvatar = '🐱';
+    let gameScore = 0;
+    let currentGame = null;
+    let memoryCards = [];
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let currentDictFilter = 'all';
+    let friendMessages = {};
+    let currentChatFriend = null;
+
+    // Challenge variables
+    let userChallenges = {
+      sent: [],
+      received: []
+    };
+    let friendModeActive = 'add';
+    let friendRequests = {}; // Store friend requests by user ID
+
+    // ============ CONFIG ============
+    const defaultConfig = {
+      site_title: 'NihoNeko',
+      welcome_message: '¡Aprende japonés de forma divertida!',
+      primary_color: '#ff6b9d',
+      secondary_color: '#c44569',
+      background_color: '#ffeef8',
+      text_color: '#374151',
+      accent_color: '#ff8a80'
+    };
+
+    // ============ SDK INITIALIZATION ============
+    const dataHandler = {
+      onDataChanged(data) {
+        users = data.filter(d => d.type === 'user');
+        updateUI();
+      }
+    };
+
+    async function initApp() {
+      if (window.dataSdk) {
+        await window.dataSdk.init(dataHandler);
+      }
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            document.getElementById('main-title').textContent = config.site_title || defaultConfig.site_title;
+            document.getElementById('app-title').textContent = config.site_title || defaultConfig.site_title;
+            document.getElementById('main-welcome').textContent = config.welcome_message || defaultConfig.welcome_message;
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              { get: () => config.primary_color || defaultConfig.primary_color, set: (v) => window.elementSdk.setConfig({ primary_color: v }) },
+              { get: () => config.background_color || defaultConfig.background_color, set: (v) => window.elementSdk.setConfig({ background_color: v }) },
+              { get: () => config.text_color || defaultConfig.text_color, set: (v) => window.elementSdk.setConfig({ text_color: v }) }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['site_title', config.site_title || defaultConfig.site_title],
+            ['welcome_message', config.welcome_message || defaultConfig.welcome_message]
+          ])
+        });
+      }
+      
+      renderHiragana();
+      renderKatakana();
+      renderKanji();
+      renderDictionary();
+    }
+
+    // ============ AUTH FUNCTIONS ============
+    function showRegister() {
+      document.getElementById('login-form').classList.add('hidden');
+      document.getElementById('register-form').classList.remove('hidden');
+    }
+
+    function showLogin() {
+      document.getElementById('register-form').classList.add('hidden');
+      document.getElementById('login-form').classList.remove('hidden');
+    }
+
+    function selectAvatar(avatar) {
+      selectedAvatar = avatar;
+      document.getElementById('selected-avatar').textContent = avatar;
+      document.querySelectorAll('.avatar-option').forEach(btn => {
+        btn.classList.remove('border-pink-500', 'bg-pink-50');
+        if (btn.textContent === avatar) {
+          btn.classList.add('border-pink-500', 'bg-pink-50');
+        }
+      });
+    }
+
+    async function handleRegister() {
+      const username = document.getElementById('reg-username').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const fullname = document.getElementById('reg-fullname').value.trim();
+      const age = document.getElementById('reg-age').value;
+      const gender = document.getElementById('reg-gender').value;
+      const country = document.getElementById('reg-country').value;
+      
+      if (!username || !email || !password || !fullname || !age || !gender || !country) {
+        showAuthMessage('Por favor completa todos los campos', 'error');
+        return;
+      }
+      
+      if (password.length < 6) {
+        showAuthMessage('La contraseña debe tener al menos 6 caracteres', 'error');
+        return;
+      }
+      
+      const existingUser = users.find(u => u.username === username);
+      if (existingUser) {
+        showAuthMessage('Este nombre de usuario ya existe', 'error');
+        return;
+      }
+      
+      if (users.length >= 999) {
+        showAuthMessage('Se ha alcanzado el límite de usuarios', 'error');
+        return;
+      }
+      
+      // Generate unique user ID
+      const userId = `USER-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      
+      const newUser = {
+        id: Date.now().toString(),
+        type: 'user',
+        username,
+        email,
+        password,
+        avatar: selectedAvatar,
+        friends: '',
+        score: 0,
+        createdAt: new Date().toISOString(),
+        full_name: fullname,
+        age: age,
+        gender: gender,
+        country: country,
+        bio: '',
+        user_id: userId,
+        challenges_sent: '',
+        challenges_received: ''
+      };
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(newUser);
+        if (!result.isOk) {
+          showAuthMessage('Error al crear la cuenta', 'error');
+          return;
+        }
+      } else {
+        users.push(newUser);
+      }
+      
+      showAuthMessage('¡Cuenta creada! Ahora inicia sesión', 'success');
+      setTimeout(showLogin, 1500);
+    }
+
+    function handleLogin() {
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      
+      if (!username || !password) {
+        showAuthMessage('Por favor completa todos los campos', 'error');
+        return;
+      }
+      
+      const user = users.find(u => u.username === username && u.password === password);
+      
+      if (user) {
+        currentUser = user;
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        updateUserProfile();
+      } else {
+        showAuthMessage('Usuario o contraseña incorrectos', 'error');
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+    }
+
+    function showAuthMessage(message, type) {
+      const msgEl = document.getElementById('auth-message');
+      msgEl.textContent = message;
+      msgEl.className = `mt-4 text-center p-3 rounded-xl ${type === 'error' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`;
+      msgEl.classList.remove('hidden');
+      setTimeout(() => msgEl.classList.add('hidden'), 3000);
+    }
+
+    function updateUserProfile() {
+      if (!currentUser) return;
+      document.getElementById('user-avatar').textContent = currentUser.avatar;
+      document.getElementById('user-name').textContent = currentUser.username;
+      document.getElementById('user-score').textContent = currentUser.score || 0;
+    }
+
+    function updateUI() {
+      if (currentUser) {
+        const updated = users.find(u => u.id === currentUser.id);
+        if (updated) {
+          currentUser = updated;
+          updateUserProfile();
+        }
+      }
+      renderFriendsList();
+      updateRequestBadge();
+    }
+
+    function updateRequestBadge() {
+      const myRequests = friendRequests[currentUser?.id] || [];
+      const badge = document.getElementById('request-badge');
+      
+      if (myRequests.length === 0) {
+        badge.classList.add('hidden');
+      } else {
+        badge.classList.remove('hidden');
+        badge.textContent = myRequests.length > 9 ? '9+' : myRequests.length;
+      }
+    }
+
+    function openFriendRequests() {
+      document.getElementById('friend-requests-modal').classList.remove('hidden');
+      renderFriendRequestsList();
+    }
+
+    function closeFriendRequests() {
+      document.getElementById('friend-requests-modal').classList.add('hidden');
+    }
+
+    function renderFriendRequestsList() {
+      const myRequests = friendRequests[currentUser?.id] || [];
+      const container = document.getElementById('friend-requests-list');
+      
+      if (myRequests.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 text-center py-4">✓ No tienes solicitudes pendientes</p>';
+        return;
+      }
+      
+      container.innerHTML = myRequests.map(requesterId => {
+        const requester = users.find(u => u.id === requesterId);
+        if (!requester) return '';
+        
+        return `
+          <div class="flex items-center justify-between bg-gradient-to-r from-pink-50 to-purple-50 p-4 rounded-xl border-2 border-pink-200">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">${requester.avatar}</span>
+              <div>
+                <p class="font-bold text-gray-800">${requester.username}</p>
+                <p class="text-xs text-gray-600">ID: ${requester.user_id}</p>
+                <p class="text-xs text-gray-500 mt-1">⭐ ${requester.score || 0} puntos</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="acceptFriendRequest('${requesterId}')" class="px-4 py-2 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 transition-all">
+                ✓ Aceptar
+              </button>
+              <button onclick="rejectFriendRequest('${requesterId}')" class="px-4 py-2 bg-red-500 text-white font-bold rounded-xl hover:bg-red-600 transition-all">
+                ✕ Rechazar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function acceptFriendRequest(requesterId) {
+      if (!currentUser) return;
+      
+      const requester = users.find(u => u.id === requesterId);
+      if (!requester) return;
+      
+      // Add to friends
+      await addFriend(requesterId);
+      
+      // Remove from requests
+      const myRequests = friendRequests[currentUser.id] || [];
+      const index = myRequests.indexOf(requesterId);
+      if (index > -1) {
+        myRequests.splice(index, 1);
+      }
+      
+      // Update badge and list
+      updateRequestBadge();
+      renderFriendRequestsList();
+      renderFriendsList();
+      
+      // Show confirmation
+      showProfileMessage(`¡Ahora eres amigo de ${requester.username}! 🎉`, 'success');
+    }
+
+    function rejectFriendRequest(requesterId) {
+      if (!currentUser) return;
+      
+      const myRequests = friendRequests[currentUser.id] || [];
+      const index = myRequests.indexOf(requesterId);
+      if (index > -1) {
+        myRequests.splice(index, 1);
+      }
+      
+      updateRequestBadge();
+      renderFriendRequestsList();
+      
+      showProfileMessage('Solicitud rechazada', 'success');
+    }
+
+    // ============ TAB NAVIGATION ============
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+      
+      if (tabName === 'games') {
+        closeGame();
+      }
+    }
+
+    // ============ CHARACTER RENDERING ============
+    function renderHiragana() {
+      const grid = document.getElementById('hiragana-grid');
+      grid.innerHTML = hiraganaData.map(item => `
+        <button onclick="speakChar('${item.romaji}', '${item.char}')" class="char-card glass-card rounded-xl p-3 text-center cursor-pointer">
+          <div class="text-2xl sm:text-3xl font-bold text-pink-600 mb-1">${item.char}</div>
+          <div class="text-xs text-gray-500">${item.romaji}</div>
+        </button>
+      `).join('');
+    }
+
+    function renderKatakana() {
+      const grid = document.getElementById('katakana-grid');
+      grid.innerHTML = katakanaData.map(item => `
+        <button onclick="speakChar('${item.romaji}', '${item.char}')" class="char-card glass-card rounded-xl p-3 text-center cursor-pointer">
+          <div class="text-2xl sm:text-3xl font-bold text-purple-600 mb-1">${item.char}</div>
+          <div class="text-xs text-gray-500">${item.romaji}</div>
+        </button>
+      `).join('');
+    }
+
+    function renderKanji() {
+      const grid = document.getElementById('kanji-grid');
+      grid.innerHTML = kanjiData.map(item => `
+        <div onclick="speakChar('${item.kunyomi}', '${item.char}')" class="char-card glass-card rounded-xl p-4 cursor-pointer">
+          <div class="text-4xl font-bold text-center text-rose-600 mb-2">${item.char}</div>
+          <div class="text-sm font-semibold text-gray-800">${item.meaning}</div>
+          <div class="text-xs text-gray-500 mt-1">
+            <span class="text-pink-500">音:</span> ${item.onyomi} 
+            <span class="text-purple-500 ml-2">訓:</span> ${item.kunyomi}
+          </div>
+          <div class="text-xs text-gray-600 mt-2 bg-pink-50 p-2 rounded">${item.example}</div>
+        </div>
+      `).join('');
+    }
+
+    function speakChar(romaji, char) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(char);
+        utterance.lang = 'ja-JP';
+        utterance.rate = 0.8;
+        speechSynthesis.speak(utterance);
+      }
+      
+      // Visual feedback
+      event.currentTarget.classList.add('scale-110');
+      setTimeout(() => event.currentTarget.classList.remove('scale-110'), 200);
+    }
+
+    // ============ DICTIONARY ============
+    function renderDictionary(filter = 'all') {
+      currentDictFilter = filter;
+      const results = document.getElementById('dict-results');
+      const searchTerm = document.getElementById('dict-search')?.value?.toLowerCase() || '';
+      
+      let filtered = dictionaryData;
+      
+      if (filter !== 'all') {
+        filtered = filtered.filter(w => w.category === filter);
+      }
+      
+      if (searchTerm) {
+        filtered = filtered.filter(w => 
+          w.jp.toLowerCase().includes(searchTerm) ||
+          w.romaji.toLowerCase().includes(searchTerm) ||
+          w.es.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      results.innerHTML = filtered.map(word => `
+        <div onclick="speakWord('${word.romaji}', '${word.speech}')" class="glass-card rounded-xl p-4 cursor-pointer hover:shadow-lg transition-all">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-2xl font-bold text-pink-600">${word.jp}</span>
+              <span class="text-gray-500 ml-2">${word.romaji}</span>
+            </div>
+            <span class="text-xs bg-pink-100 text-pink-600 px-2 py-1 rounded-full">${getCategoryName(word.category)}</span>
+          </div>
+          <p class="text-gray-700 mt-1">${word.es}</p>
+        </div>
+      `).join('');
+      
+      // Update filter buttons
+      document.querySelectorAll('.dict-filter').forEach(btn => {
+        btn.classList.remove('bg-pink-500', 'text-white');
+        btn.classList.add('bg-pink-100', 'text-pink-600');
+      });
+      event?.target?.classList.remove('bg-pink-100', 'text-pink-600');
+      event?.target?.classList.add('bg-pink-500', 'text-white');
+    }
+
+    function filterDict(category) {
+      renderDictionary(category);
+    }
+
+    function getCategoryName(cat) {
+      const names = {
+        greetings: '👋 Saludos',
+        numbers: '🔢 Números',
+        colors: '🎨 Colores',
+        animals: '🐱 Animales',
+        food: '🍱 Comida',
+        family: '👨‍👩‍👧 Familia',
+        time: '⏰ Tiempo',
+        verbs: '🏃 Verbos'
+      };
+      return names[cat] || cat;
+    }
+
+    function speakWord(word, speechText) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(speechText || word);
+        utterance.lang = 'ja-JP';
+        utterance.rate = 0.7;
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Search handler
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('dict-search');
+      if (searchInput) {
+        searchInput.addEventListener('input', () => renderDictionary(currentDictFilter));
+      }
+    });
+
+    // ============ GAMES ============
+    function startGame(gameType) {
+      currentGame = gameType;
+      gameScore = 0;
+      document.getElementById('game-area').classList.remove('hidden');
+      document.getElementById('game-score').textContent = '0';
+      
+      const titles = {
+        memory: '🧠 Juego de Memoria',
+        quiz: '❓ Quiz Rápido',
+        match: '🔗 Combinación',
+        listening: '👂 Escucha',
+        speed: '⚡ Velocidad',
+        write: '✍️ Escritura',
+        multiplayer: '👥 Multijugador'
+      };
+      
+      document.getElementById('game-title').textContent = titles[gameType];
+      
+      switch(gameType) {
+        case 'memory': initMemoryGame(); break;
+        case 'quiz': initQuizGame(); break;
+        case 'match': initMatchGame(); break;
+        case 'listening': initListeningGame(); break;
+        case 'speed': initSpeedGame(); break;
+        case 'write': initWriteGame(); break;
+        case 'multiplayer': initMultiplayerGame(); break;
+      }
+    }
+
+    function closeGame() {
+      // Deactivate all games
+      speedGameActive = false;
+      quizGameActive = false;
+      memoryGameActive = false;
+      listeningGameActive = false;
+      writeGameActive = false;
+      
+      // Clear timers
+      if (speedTimer) {
+        clearInterval(speedTimer);
+        speedTimer = null;
+      }
+      
+      // Stop any playing audio
+      if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+      }
+      
+      // Hide game area
+      document.getElementById('game-area').classList.add('hidden');
+      currentGame = null;
+    }
+
+    function addScore(points) {
+      gameScore += points;
+      document.getElementById('game-score').textContent = gameScore;
+      
+      if (currentUser && window.dataSdk) {
+        currentUser.score = (currentUser.score || 0) + points;
+        window.dataSdk.update(currentUser);
+        document.getElementById('user-score').textContent = currentUser.score;
+      }
+    }
+
+    // Memory Game
+    let memoryGameActive = false;
+
+    function initMemoryGame() {
+      memoryGameActive = true;
+      gameScore = 0;
+      document.getElementById('game-score').textContent = '0';
+      
+      const pairs = hiraganaData.slice(0, 6);
+      let cards = [];
+      pairs.forEach(p => {
+        cards.push({ id: Date.now() + Math.random(), type: 'char', value: p.char, pair: p.romaji });
+        cards.push({ id: Date.now() + Math.random(), type: 'romaji', value: p.romaji, pair: p.char });
+      });
+      
+      memoryCards = cards.sort(() => Math.random() - 0.5);
+      flippedCards = [];
+      matchedPairs = 0;
+      
+      renderMemoryGame();
+    }
+
+    function renderMemoryGame() {
+      const content = document.getElementById('game-content');
+      content.innerHTML = `
+        <div class="grid grid-cols-4 gap-3">
+          ${memoryCards.map((card, i) => `
+            <button onclick="flipCard(${i})" 
+              class="memory-card h-20 rounded-xl font-bold text-xl transition-all ${card.flipped || card.matched ? 'bg-pink-500 text-white' : 'bg-gray-200 hover:bg-gray-300'}"
+              ${card.matched ? 'disabled' : ''}>
+              ${card.flipped || card.matched ? card.value : '?'}
+            </button>
+          `).join('')}
+        </div>
+        <p class="text-center mt-4 text-gray-600">Encuentra los pares de hiragana y romaji</p>
+      `;
+    }
+
+    function flipCard(index) {
+      if (!memoryGameActive || flippedCards.length >= 2 || memoryCards[index].flipped || memoryCards[index].matched) return;
+      
+      memoryCards[index].flipped = true;
+      flippedCards.push(index);
+      renderMemoryGame();
+      
+      if (flippedCards.length === 2) {
+        const [first, second] = flippedCards;
+        const match = memoryCards[first].pair === memoryCards[second].value;
+        
+        setTimeout(() => {
+          if (match) {
+            memoryCards[first].matched = true;
+            memoryCards[second].matched = true;
+            matchedPairs++;
+            addScore(10);
+            
+            if (matchedPairs === 6) {
+              memoryGameActive = false;
+              showGameComplete('¡Completaste el juego de memoria! 🎉');
+            }
+          } else {
+            memoryCards[first].flipped = false;
+            memoryCards[second].flipped = false;
+          }
+          flippedCards = [];
+          renderMemoryGame();
+        }, 1000);
+      }
+    }
+
+    // Quiz Game
+    let quizQuestion = null;
+    let quizCount = 0;
+    let quizGameActive = false;
+
+    function initQuizGame() {
+      quizCount = 0;
+      quizGameActive = true;
+      gameScore = 0;
+      document.getElementById('game-score').textContent = '0';
+      nextQuizQuestion();
+    }
+
+    function nextQuizQuestion() {
+      if (quizCount >= 10 || !quizGameActive) {
+        quizGameActive = false;
+        showGameComplete(`¡Quiz completado! Puntuación: ${gameScore} 🎉`);
+        return;
+      }
+      
+      const correct = hiraganaData[Math.floor(Math.random() * hiraganaData.length)];
+      const options = [correct];
+      
+      while (options.length < 4) {
+        const random = hiraganaData[Math.floor(Math.random() * hiraganaData.length)];
+        if (!options.find(o => o.romaji === random.romaji)) {
+          options.push(random);
+        }
+      }
+      
+      quizQuestion = correct;
+      const shuffled = options.sort(() => Math.random() - 0.5);
+      
+      const content = document.getElementById('game-content');
+      content.innerHTML = `
+        <div class="text-center">
+          <p class="text-gray-600 mb-2">Pregunta ${quizCount + 1} de 10</p>
+          <div class="text-6xl mb-6">${correct.char}</div>
+          <p class="text-gray-700 mb-4">¿Cómo se pronuncia este carácter?</p>
+          <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+            ${shuffled.map(opt => `
+              <button onclick="checkQuizAnswer('${opt.romaji}')" 
+                class="p-4 bg-pink-100 hover:bg-pink-200 rounded-xl font-bold text-lg transition-all">
+                ${opt.romaji}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkQuizAnswer(answer) {
+      if (!quizGameActive) return;
+      
+      quizCount++;
+      if (answer === quizQuestion.romaji) {
+        addScore(10);
+        showFeedback('¡Correcto! 🎉', 'success');
+      } else {
+        showFeedback(`Incorrecto. Era: ${quizQuestion.romaji}`, 'error');
+      }
+      setTimeout(nextQuizQuestion, 1500);
+    }
+
+    // Match Game
+    let matchPairs = [];
+    let selectedMatch = null;
+
+    function initMatchGame() {
+      const items = hiraganaData.slice(0, 5).sort(() => Math.random() - 0.5);
+      matchPairs = items.map((item, i) => ({ ...item, matched: false, id: i }));
+      selectedMatch = null;
+      renderMatchGame();
+    }
+
+    function renderMatchGame() {
+      const leftItems = [...matchPairs].sort(() => Math.random() - 0.5);
+      const rightItems = [...matchPairs].sort(() => Math.random() - 0.5);
+      
+      const content = document.getElementById('game-content');
+      content.innerHTML = `
+        <div class="flex justify-between gap-8">
+          <div class="flex-1 space-y-2">
+            ${leftItems.map(item => `
+              <button onclick="selectMatchItem('char', ${item.id}, '${item.char}')" 
+                class="w-full p-3 rounded-xl font-bold text-xl transition-all ${item.matched ? 'bg-green-200 opacity-50' : 'bg-pink-100 hover:bg-pink-200'}"
+                ${item.matched ? 'disabled' : ''}>
+                ${item.char}
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex-1 space-y-2">
+            ${rightItems.map(item => `
+              <button onclick="selectMatchItem('romaji', ${item.id}, '${item.romaji}')" 
+                class="w-full p-3 rounded-xl font-bold text-lg transition-all ${item.matched ? 'bg-green-200 opacity-50' : 'bg-purple-100 hover:bg-purple-200'}"
+                ${item.matched ? 'disabled' : ''}>
+                ${item.romaji}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <p class="text-center mt-4 text-gray-600">Une el hiragana con su pronunciación</p>
+      `;
+    }
+
+    function selectMatchItem(type, id, value) {
+      if (!selectedMatch) {
+        selectedMatch = { type, id, value };
+      } else {
+        if (selectedMatch.type !== type && selectedMatch.id === id) {
+          matchPairs.find(p => p.id === id).matched = true;
+          addScore(15);
+          
+          const allMatched = matchPairs.every(p => p.matched);
+          if (allMatched) {
+            showGameComplete('¡Combinación perfecta! 🎉');
+          }
+        }
+        selectedMatch = null;
+        renderMatchGame();
+      }
+    }
+
+    // Listening Game - Improved with full words
+    const listeningVocabulary = [
+      // Saludos
+      { jp: 'おはよう', romaji: 'ohayou', meaning: 'Buenos días', speech: 'おはよう' },
+      { jp: 'こんにちは', romaji: 'konnichiha', meaning: 'Hola', speech: 'こんにちは' },
+      { jp: 'こんばんは', romaji: 'konbanha', meaning: 'Buenas noches', speech: 'こんばんは' },
+      { jp: 'さようなら', romaji: 'sayounara', meaning: 'Adiós', speech: 'さようなら' },
+      { jp: 'ありがとう', romaji: 'arigatou', meaning: 'Gracias', speech: 'ありがとう' },
+      // Números
+      { jp: 'いち', romaji: 'ichi', meaning: 'Uno', speech: 'いち' },
+      { jp: 'に', romaji: 'ni', meaning: 'Dos', speech: 'に' },
+      { jp: 'さん', romaji: 'san', meaning: 'Tres', speech: 'さん' },
+      { jp: 'し', romaji: 'shi', meaning: 'Cuatro', speech: 'し' },
+      { jp: 'ご', romaji: 'go', meaning: 'Cinco', speech: 'ご' },
+      { jp: 'ろく', romaji: 'roku', meaning: 'Seis', speech: 'ろく' },
+      { jp: 'しち', romaji: 'shichi', meaning: 'Siete', speech: 'しち' },
+      { jp: 'はち', romaji: 'hachi', meaning: 'Ocho', speech: 'はち' },
+      { jp: 'きゅう', romaji: 'kyuu', meaning: 'Nueve', speech: 'きゅう' },
+      { jp: 'じゅう', romaji: 'juu', meaning: 'Diez', speech: 'じゅう' },
+      // Colores
+      { jp: 'あか', romaji: 'aka', meaning: 'Rojo', speech: 'あか' },
+      { jp: 'あお', romaji: 'ao', meaning: 'Azul', speech: 'あお' },
+      { jp: 'きいろ', romaji: 'kiiro', meaning: 'Amarillo', speech: 'きいろ' },
+      { jp: 'みどり', romaji: 'midori', meaning: 'Verde', speech: 'みどり' },
+      { jp: 'しろ', romaji: 'shiro', meaning: 'Blanco', speech: 'しろ' },
+      { jp: 'くろ', romaji: 'kuro', meaning: 'Negro', speech: 'くろ' },
+      // Animales
+      { jp: 'ねこ', romaji: 'neko', meaning: 'Gato', speech: 'ねこ' },
+      { jp: 'いぬ', romaji: 'inu', meaning: 'Perro', speech: 'いぬ' },
+      { jp: 'とり', romaji: 'tori', meaning: 'Pájaro', speech: 'とり' },
+      { jp: 'さかな', romaji: 'sakana', meaning: 'Pez', speech: 'さかな' },
+      { jp: 'うま', romaji: 'uma', meaning: 'Caballo', speech: 'うま' },
+      { jp: 'うし', romaji: 'ushi', meaning: 'Vaca', speech: 'うし' },
+      // Comida
+      { jp: 'すし', romaji: 'sushi', meaning: 'Sushi', speech: 'すし' },
+      { jp: 'ラーメン', romaji: 'raamen', meaning: 'Ramen', speech: 'ラーメン' },
+      { jp: 'ご飯', romaji: 'gohan', meaning: 'Arroz', speech: 'ご飯' },
+      { jp: 'パン', romaji: 'pan', meaning: 'Pan', speech: 'パン' },
+      // Tiempo
+      { jp: 'あさ', romaji: 'asa', meaning: 'Mañana', speech: 'あさ' },
+      { jp: 'ひる', romaji: 'hiru', meaning: 'Mediodía', speech: 'ひる' },
+      { jp: 'よる', romaji: 'yoru', meaning: 'Noche', speech: 'よる' },
+      { jp: 'きょう', romaji: 'kyou', meaning: 'Hoy', speech: 'きょう' },
+      { jp: 'あした', romaji: 'ashita', meaning: 'Mañana', speech: 'あした' },
+      { jp: 'きのう', romaji: 'kinou', meaning: 'Ayer', speech: 'きのう' },
+    ];
+
+    let listeningAnswer = null;
+    let listeningGameActive = false;
+
+    function initListeningGame() {
+      listeningGameActive = true;
+      gameScore = 0;
+      document.getElementById('game-score').textContent = '0';
+      nextListeningQuestion();
+    }
+
+    function nextListeningQuestion() {
+      if (!listeningGameActive) return;
+      
+      const correct = listeningVocabulary[Math.floor(Math.random() * listeningVocabulary.length)];
+      const options = [correct];
+      
+      while (options.length < 4) {
+        const random = listeningVocabulary[Math.floor(Math.random() * listeningVocabulary.length)];
+        if (!options.find(o => o.jp === random.jp)) {
+          options.push(random);
+        }
+      }
+      
+      listeningAnswer = correct;
+      const shuffled = options.sort(() => Math.random() - 0.5);
+      
+      const content = document.getElementById('game-content');
+      content.innerHTML = `
+        <div class="text-center">
+          <button onclick="playListeningSound('${correct.speech}')" 
+            class="text-6xl mb-6 p-4 bg-pink-100 rounded-full hover:bg-pink-200 transition-all pulse-glow">
+            🔊
+          </button>
+          <p class="text-gray-700 mb-4">Escucha y selecciona la palabra correcta</p>
+          <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+            ${shuffled.map(opt => `
+              <button onclick="checkListeningAnswer('${opt.jp}', '${opt.meaning}')" 
+                class="p-4 bg-pink-100 hover:bg-pink-200 rounded-xl transition-all">
+                <div class="text-2xl font-bold text-pink-600">${opt.jp}</div>
+                <div class="text-xs text-gray-600 mt-1">${opt.meaning}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      
+      setTimeout(() => playListeningSound(correct.speech), 500);
+    }
+
+    function playListeningSound(text) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ja-JP';
+        utterance.rate = 0.7;
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    function checkListeningAnswer(answer, meaning) {
+      if (!listeningGameActive) return;
+      
+      if (answer === listeningAnswer.jp) {
+        addScore(15);
+        showFeedback(`¡Correcto! ${meaning} 🎉`, 'success');
+      } else {
+        showFeedback(`Incorrecto. Era: ${listeningAnswer.jp} (${listeningAnswer.meaning})`, 'error');
+      }
+      setTimeout(nextListeningQuestion, 1500);
+    }
+
+    // Speed Game
+    let speedTimer = null;
+    let speedTimeLeft = 30;
+    let speedCorrect = null;
+    let speedGameActive = false;
+
+    function initSpeedGame() {
+      speedTimeLeft = 30;
+      speedGameActive = true;
+      gameScore = 0;
+      document.getElementById('game-score').textContent = '0';
+      
+      nextSpeedQuestion();
+      
+      speedTimer = setInterval(() => {
+        speedTimeLeft--;
+        if (speedTimeLeft <= 0) {
+          speedGameActive = false;
+          clearInterval(speedTimer);
+          showGameComplete(`¡Tiempo! Puntuación final: ${gameScore} 🎉`);
+        } else {
+          updateSpeedTimer();
+        }
+      }, 1000);
+    }
+
+    function updateSpeedTimer() {
+      const timerEl = document.getElementById('speed-timer');
+      if (timerEl) {
+        timerEl.textContent = speedTimeLeft;
+      }
+    }
+
+    function nextSpeedQuestion() {
+      if (!speedGameActive) return;
+      
+      speedCorrect = hiraganaData[Math.floor(Math.random() * hiraganaData.length)];
+      const options = [speedCorrect];
+      
+      while (options.length < 4) {
+        const random = hiraganaData[Math.floor(Math.random() * hiraganaData.length)];
+        if (!options.find(o => o.romaji === random.romaji)) {
+          options.push(random);
+        }
+      }
+      
+      renderSpeedGame(options.sort(() => Math.random() - 0.5));
+    }
+
+    function renderSpeedGame(options = []) {
+      const content = document.getElementById('game-content');
+      content.innerHTML = `
+        <div class="text-center">
+          <div class="flex justify-center gap-4 mb-4">
+            <span id="speed-timer" class="text-2xl font-bold text-pink-600">⏱️ ${speedTimeLeft}s</span>
+          </div>
+          ${speedCorrect ? `
+            <div class="text-6xl mb-4">${speedCorrect.char}</div>
+            <div class="grid grid-cols-2 gap-2 max-w-sm mx-auto">
+              ${options.map(opt => `
+                <button onclick="checkSpeedAnswer('${opt.romaji}')" 
+                  class="p-3 bg-pink-100 hover:bg-pink-200 rounded-xl font-bold text-lg transition-all">
+                  ${opt.romaji}
+                </button>
+              `).join('')}
+            </div>
+          ` : '<p class="text-gray-500">Cargando...</p>'}
+        </div>
+      `;
+    }
+
+    function checkSpeedAnswer(answer) {
+      if (!speedGameActive) return;
+      
+      if (answer === speedCorrect.romaji) {
+        addScore(5);
+      }
+      nextSpeedQuestion();
+    }
+
+    // Multiplayer Game
+    function initMultiplayerGame() {
+      if (!currentUser || !currentUser.friends) {
+        showGameComplete('Necesitas amigos agregados para jugar multijugador 👥');
+        return;
+      }
+      
+      const friendIds = currentUser.friends.split(',').filter(f => f);
+      const friends = users.filter(u => friendIds.includes(u.id));
+      
+      if (friends.length === 0) {
+        showGameComplete('Necesitas amigos agregados para jugar multijugador 👥');
+        return;
+      }
+      
+      const selectedFriend = friends[Math.floor(Math.random() * friends.length)];
+      const content = document.getElementById('game-content');
+      
+      content.innerHTML = `
+        <div class="text-center">
+          <div class="flex justify-center gap-8 mb-6">
+            <div class="text-center">
+              <span class="text-3xl">${currentUser.avatar}</span>
+              <p class="font-bold text-pink-600">${currentUser.username}</p>
+              <p class="text-2xl font-bold text-pink-500">vs</p>
+            </div>
+            <div class="text-center">
+              <span class="text-3xl">${selectedFriend.avatar}</span>
+              <p class="font-bold text-purple-600">${selectedFriend.username}</p>
+            </div>
+          </div>
+          <p class="text-gray-600 mb-4">¡Quiz rápido! 10 preguntas</p>
+          <button onclick="startMultiplayerQuiz('${selectedFriend.id}')" class="px-6 py-3 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all">
+            ¡Empezar a competir!
+          </button>
+        </div>
+      `;
+    }
+
+    let multiplayerQuestions = 0;
+    let multiplayerCorrect = 0;
+    let multiplayerOpponent = null;
+
+    function startMultiplayerQuiz(friendId) {
+      multiplayerOpponent = users.find(u => u.id === friendId);
+      multiplayerQuestions = 0;
+      multiplayerCorrect = 0;
+      nextMultiplayerQuestion();
+    }
+
+    function nextMultiplayerQuestion() {
+      if (multiplayerQuestions >= 10) {
+        endMultiplayerGame();
+        return;
+      }
+      
+      const correct = hiraganaData[Math.floor(Math.random() * hiraganaData.length)];
+      const options = [correct];
+      
+      while (options.length < 4) {
+        const random = hiraganaData[Math.floor(Math.random() * hiraganaData.length)];
+        if (!options.find(o => o.romaji === random.romaji)) {
+          options.push(random);
+        }
+      }
+      
+      quizQuestion = correct;
+      const shuffled = options.sort(() => Math.random() - 0.5);
+      
+      const content = document.getElementById('game-content');
+      content.innerHTML = `
+        <div class="text-center">
+          <div class="flex justify-center gap-4 mb-4">
+            <div class="flex-1">
+              <p class="text-sm text-pink-600">Tu puntuación</p>
+              <p class="text-2xl font-bold text-pink-600">${multiplayerCorrect}/${multiplayerQuestions}</p>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm text-purple-600">Pregunta</p>
+              <p class="text-2xl font-bold text-purple-600">${multiplayerQuestions + 1}/10</p>
+            </div>
+          </div>
+          <div class="text-6xl mb-6">${correct.char}</div>
+          <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+            ${shuffled.map(opt => `
+              <button onclick="checkMultiplayerAnswer('${opt.romaji}')" 
+                class="p-4 bg-pink-100 hover:bg-pink-200 rounded-xl font-bold text-lg transition-all">
+                ${opt.romaji}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkMultiplayerAnswer(answer) {
+      multiplayerQuestions++;
+      if (answer === quizQuestion.romaji) {
+        multiplayerCorrect++;
+      }
+      setTimeout(nextMultiplayerQuestion, 800);
+    }
+
+    function endMultiplayerGame() {
+      const opponentScore = Math.floor(Math.random() * 10);
+      const won = multiplayerCorrect > opponentScore;
+      
+      if (won) {
+        addScore(50);
+        showGameComplete(`¡Ganaste! 🎉 ${multiplayerCorrect}/10 vs ${opponentScore}/10`);
+      } else if (multiplayerCorrect === opponentScore) {
+        addScore(25);
+        showGameComplete(`¡Empate! 🤝 ${multiplayerCorrect}/10 vs ${opponentScore}/10`);
+      } else {
+        showGameComplete(`Perdiste 😅 ${multiplayerCorrect}/10 vs ${opponentScore}/10`);
+      }
+    }
+    let writeAnswer = null;
+    let writeGameActive = false;
+
+    function initWriteGame() {
+      writeGameActive = true;
+      gameScore = 0;
+      document.getElementById('game-score').textContent = '0';
+      nextWriteQuestion();
+    }
+
+    function nextWriteQuestion() {
+      if (!writeGameActive) return;
+      
+      writeAnswer = hiraganaData[Math.floor(Math.random() * hiraganaData.length)];
+      
+      const content = document.getElementById('game-content');
+      content.innerHTML = `
+        <div class="text-center">
+          <div class="text-6xl mb-4">${writeAnswer.char}</div>
+          <p class="text-gray-700 mb-4">Escribe la pronunciación (romaji)</p>
+          <input type="text" id="write-input" placeholder="Escribe aquí..." 
+            class="w-full max-w-xs px-4 py-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 text-center text-xl"
+            onkeypress="if(event.key==='Enter')checkWriteAnswer()">
+          <button onclick="checkWriteAnswer()" 
+            class="mt-4 px-8 py-3 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all block mx-auto">
+            Verificar
+          </button>
+        </div>
+      `;
+      
+      setTimeout(() => document.getElementById('write-input')?.focus(), 100);
+    }
+
+    function checkWriteAnswer() {
+      if (!writeGameActive) return;
+      
+      const input = document.getElementById('write-input').value.toLowerCase().trim();
+      
+      if (input === writeAnswer.romaji) {
+        addScore(20);
+        showFeedback('¡Perfecto! 🎉', 'success');
+      } else {
+        showFeedback(`Incorrecto. Era: ${writeAnswer.romaji}`, 'error');
+      }
+      
+      setTimeout(nextWriteQuestion, 1500);
+    }
+
+    function showFeedback(message, type) {
+      const content = document.getElementById('game-content');
+      const color = type === 'success' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600';
+      content.innerHTML = `
+        <div class="text-center p-8">
+          <div class="${color} text-2xl font-bold p-4 rounded-xl">${message}</div>
+        </div>
+      `;
+    }
+
+    function showGameComplete(message) {
+      const content = document.getElementById('game-content');
+      content.innerHTML = `
+        <div class="text-center p-8">
+          <div class="text-6xl mb-4">🎊</div>
+          <div class="text-2xl font-bold text-pink-600 mb-4">${message}</div>
+          <button onclick="closeGame()" class="px-8 py-3 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all">
+            Volver a Juegos
+          </button>
+        </div>
+      `;
+    }
+
+    // ============ FRIENDS ============
+    function searchFriend() {
+      const searchTerm = document.getElementById('friend-search').value.trim().toLowerCase();
+      const results = document.getElementById('friend-search-results');
+      
+      if (!searchTerm) {
+        results.innerHTML = '';
+        return;
+      }
+      
+      const found = users.filter(u => 
+        u.username.toLowerCase().includes(searchTerm) && 
+        u.id !== currentUser?.id
+      );
+      
+      if (found.length === 0) {
+        results.innerHTML = '<p class="text-gray-500">No se encontraron usuarios</p>';
+        return;
+      }
+      
+      results.innerHTML = found.map(user => `
+        <div class="flex items-center justify-between bg-pink-50 p-3 rounded-xl">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${user.avatar}</span>
+            <div>
+              <span class="font-semibold">${user.username}</span>
+              <p class="text-xs text-gray-500">${user.user_id}</p>
+            </div>
+          </div>
+          <button onclick="addFriend('${user.id}')" class="px-3 py-1 bg-pink-500 text-white rounded-lg text-sm hover:bg-pink-600 transition-all">
+            Agregar
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function searchFriendById() {
+      const userId = document.getElementById('friend-id-search').value.trim();
+      const results = document.getElementById('friend-search-results');
+      
+      if (!userId) {
+        results.innerHTML = '';
+        return;
+      }
+      
+      const found = users.find(u => u.user_id === userId && u.id !== currentUser?.id);
+      
+      if (!found) {
+        results.innerHTML = '<p class="text-gray-500">❌ No se encontró ese ID de usuario</p>';
+        return;
+      }
+      
+      // Check if already a friend
+      const isFriend = currentUser?.friends?.split(',').includes(found.id);
+      
+      if (isFriend) {
+        results.innerHTML = `
+          <div class="flex items-center justify-between bg-green-50 p-3 rounded-xl border-2 border-green-200">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">${found.avatar}</span>
+              <div>
+                <span class="font-semibold">${found.username}</span>
+                <p class="text-xs text-gray-500">✓ Ya es tu amigo</p>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      results.innerHTML = `
+        <div class="flex items-center justify-between bg-pink-50 p-3 rounded-xl">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${found.avatar}</span>
+            <div>
+              <span class="font-semibold">${found.username}</span>
+              <p class="text-xs text-gray-500">${found.user_id}</p>
+            </div>
+          </div>
+          <button onclick="sendFriendRequest('${found.id}')" class="px-3 py-1 bg-pink-500 text-white rounded-lg text-sm hover:bg-pink-600 transition-all">
+            Enviar Solicitud
+          </button>
+        </div>
+      `;
+    }
+
+    async function sendFriendRequest(targetUserId) {
+      if (!currentUser) return;
+      
+      const target = users.find(u => u.id === targetUserId);
+      if (!target) return;
+      
+      // Check if request already exists
+      if (friendRequests[targetUserId]?.includes(currentUser.id)) {
+        showProfileMessage('Ya enviaste una solicitud a este usuario', 'error');
+        return;
+      }
+      
+      // Initialize if needed
+      if (!friendRequests[targetUserId]) {
+        friendRequests[targetUserId] = [];
+      }
+      
+      // Add request
+      friendRequests[targetUserId].push(currentUser.id);
+      
+      // Update badge
+      updateRequestBadge();
+      
+      // Show confirmation
+      document.getElementById('friend-search-results').innerHTML = `
+        <div class="bg-green-100 text-green-700 p-3 rounded-xl text-center font-bold">
+          ✓ Solicitud enviada a ${target.username}!
+        </div>
+      `;
+      
+      setTimeout(() => {
+        document.getElementById('friend-id-search').value = '';
+        document.getElementById('friend-search-results').innerHTML = '';
+      }, 2000);
+    }
+
+    async function addFriend(friendId) {
+      if (!currentUser) return;
+      
+      const currentFriends = currentUser.friends ? currentUser.friends.split(',') : [];
+      
+      if (currentFriends.includes(friendId)) {
+        return;
+      }
+      
+      currentFriends.push(friendId);
+      currentUser.friends = currentFriends.filter(f => f).join(',');
+      
+      if (window.dataSdk) {
+        await window.dataSdk.update(currentUser);
+      }
+      
+      renderFriendsList();
+      document.getElementById('friend-search').value = '';
+      document.getElementById('friend-search-results').innerHTML = '<p class="text-green-600">¡Amigo agregado!</p>';
+    }
+
+    function renderFriendsList() {
+      const list = document.getElementById('friends-list');
+      
+      if (!currentUser || !currentUser.friends) {
+        list.innerHTML = '<p class="text-gray-500 text-center py-4">Aún no tienes amigos agregados</p>';
+        return;
+      }
+      
+      const friendIds = currentUser.friends.split(',').filter(f => f);
+      const friends = users.filter(u => friendIds.includes(u.id));
+      
+      if (friends.length === 0) {
+        list.innerHTML = '<p class="text-gray-500 text-center py-4">Aún no tienes amigos agregados</p>';
+        return;
+      }
+      
+      list.innerHTML = friends.map(friend => `
+        <div class="flex items-center justify-between bg-pink-50 p-3 rounded-xl">
+          <div class="flex items-center gap-2 flex-1">
+            <span class="text-2xl">${friend.avatar}</span>
+            <div>
+              <span class="font-semibold block">${friend.username}</span>
+              <span class="text-xs text-gray-500">⭐ ${friend.score || 0} puntos</span>
+            </div>
+          </div>
+          <div class="flex gap-1">
+            <button onclick="openFriendChat('${friend.id}')" class="p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all text-sm" title="Chat">
+              💬
+            </button>
+            <button onclick="startVoiceCallWith('${friend.id}')" class="p-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all text-sm" title="Llamar">
+              ☎️
+            </button>
+          </div>
+        </div>
+      `).join('');
+      
+      renderChallengesList();
+    }
+
+    function openFriendChat(friendId) {
+      const friend = users.find(u => u.id === friendId);
+      if (!friend) return;
+      
+      currentChatFriend = friend;
+      document.getElementById('friend-chat').classList.remove('hidden');
+      document.getElementById('chat-friend-avatar').textContent = friend.avatar;
+      document.getElementById('chat-friend-name').textContent = friend.username;
+      document.getElementById('friend-message-input').focus();
+      
+      renderFriendMessages();
+    }
+
+    function closeFriendChat() {
+      document.getElementById('friend-chat').classList.add('hidden');
+      currentChatFriend = null;
+    }
+
+    function renderFriendMessages() {
+      const container = document.getElementById('friend-messages');
+      const chatId = currentChatFriend ? `${currentUser.id}-${currentChatFriend.id}` : null;
+      const messages = chatId && friendMessages[chatId] ? friendMessages[chatId] : [];
+      
+      if (messages.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 text-center py-8">Inicia una conversación</p>';
+        return;
+      }
+      
+      container.innerHTML = messages.map(msg => `
+        <div class="message-bubble flex ${msg.from === currentUser.id ? 'justify-end' : 'justify-start'} mb-3">
+          <div class="${msg.from === currentUser.id ? 'bg-pink-500 text-white' : 'bg-white'} rounded-2xl p-3 max-w-[80%] shadow-sm">
+            ${msg.text}
+          </div>
+        </div>
+      `).join('');
+      
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendFriendMessage() {
+      const input = document.getElementById('friend-message-input');
+      const text = input.value.trim();
+      
+      if (!text || !currentChatFriend || !currentUser) return;
+      
+      const chatId = `${currentUser.id}-${currentChatFriend.id}`;
+      
+      if (!friendMessages[chatId]) {
+        friendMessages[chatId] = [];
+      }
+      
+      friendMessages[chatId].push({
+        from: currentUser.id,
+        text,
+        time: Date.now()
+      });
+      
+      input.value = '';
+      renderFriendMessages();
+    }
+
+    function startVoiceCall() {
+      if (!currentChatFriend) return;
+      startVoiceCallWith(currentChatFriend.id);
+    }
+
+    function startVoiceCallWith(friendId) {
+      const friend = users.find(u => u.id === friendId);
+      if (!friend) return;
+      
+      document.getElementById('voice-call-modal').classList.remove('hidden');
+      document.getElementById('call-avatar').textContent = friend.avatar;
+      document.getElementById('call-name').textContent = `En llamada con ${friend.username}...`;
+    }
+
+    function endCall() {
+      document.getElementById('voice-call-modal').classList.add('hidden');
+    }
+
+    // ============ NEKOTINA BOT ============
+    const nekotinaResponses = {
+      'hola': '¡Nyaa! ¡Hola! 🌸 ¿Cómo estás hoy? Estoy aquí para ayudarte con tu japonés.',
+      'como estas': '¡Estoy genial! 😺 Lista para enseñarte japonés. ¿Qué quieres aprender hoy?',
+      'hiragana': 'El hiragana (ひらがな) tiene 46 caracteres básicos. Empieza con las vocales: あ (a), い (i), う (u), え (e), お (o). ¡Ve a la pestaña de Hiragana para practicar! 📝',
+      'katakana': 'El katakana (カタカナ) se usa para palabras extranjeras. También tiene 46 caracteres básicos: ア (a), イ (i), ウ (u), エ (e), オ (o). ¡Practícalo en la pestaña Katakana! ⚡',
+      'kanji': 'Los kanji (漢字) son caracteres chinos. Cada uno tiene lecturas On (china) y Kun (japonesa). Empieza con los números: 一、二、三 (1, 2, 3). ¡Explora la pestaña Kanji! 📚',
+      'gracias': '¡De nada! ありがとう (arigatou) significa "gracias" en japonés. 😸',
+      'adios': '¡さようなら (sayounara)! ¡Vuelve pronto a estudiar! 🌸 ¡Gambatte! (¡Ánimo!)',
+      'juegos': '¡Tenemos muchos juegos! 🎮 Memoria, Quiz, Combinación, Escucha, Velocidad y Escritura. ¡Ve a la pestaña de Juegos y gana puntos!',
+      'diccionario': '¡El diccionario tiene saludos, números, colores, animales, comida, familia, tiempo y verbos! 📖 ¡Haz clic en cualquier palabra para escucharla!',
+      'pronunciacion': 'En japonés, cada carácter se pronuncia igual siempre. Las vocales son: A (ah), I (ee), U (oo), E (eh), O (oh). ¡Haz clic en los caracteres para escucharlos! 🔊',
+      'default': '¡Nyaa! 🐱 No entendí bien. Pregúntame sobre: hiragana, katakana, kanji, juegos, diccionario, pronunciación, ¡o cualquier cosa sobre japonés!'
+    };
+
+    function sendToNekotina() {
+      const input = document.getElementById('nekotina-input');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      const container = document.getElementById('nekotina-messages');
+      
+      // User message
+      container.innerHTML += `
+        <div class="message-bubble flex justify-end mb-4">
+          <div class="bg-pink-500 text-white rounded-2xl rounded-tr-none p-4 shadow-sm max-w-[80%]">
+            ${message}
+          </div>
+        </div>
+      `;
+      
+      input.value = '';
+      
+      // Bot response with natural conversation
+      const lowerMsg = message.toLowerCase();
+      let response = '';
+      
+      // More conversational responses
+      if (lowerMsg.includes('hola') || lowerMsg.includes('hi')) {
+        response = '¡Nyaa! ¡Hola, amigo! 🌸 Qué emoción verte. ¿Listo para aprender japonés hoy? ¡Con mi ayuda serás experto! 😺';
+      } else if (lowerMsg.includes('como estas') || lowerMsg.includes('how are')) {
+        response = '¡Estoy de lo más feliz! 😸 Nada me hace más contenta que ayudarte. ¿Hay algo específico que quieras aprender? ¡Vamos a hacerlo divertido!';
+      } else if (lowerMsg.includes('hiragana')) {
+        response = '¡El hiragana! Mi favorito 💕 Son 46 caracteres básicos. Empezamos con: あ(a), い(i), う(u), え(e), お(o). ¡Ve a practicar en la pestaña Hiragana! 📝';
+      } else if (lowerMsg.includes('katakana')) {
+        response = '¡El katakana es moderno! ⚡ Lo usamos para palabras extranjeras: ア, イ, ウ, エ, オ. ¡Diferente al hiragana pero igualmente importante! Ve a practicar. 💪';
+      } else if (lowerMsg.includes('kanji')) {
+        response = '¡Los kanji son arte! 🎨 Cada uno tiene significado. Empezamos simple: 一(1), 二(2), 三(3). ¡Ve exploralos en Kanji! Con paciencia, lo logras. 📚';
+      } else if (lowerMsg.includes('gracias') || lowerMsg.includes('thanks')) {
+        response = '¡Aw, qué dulce eres! 😻 ¡De nada! En japonés es ありがとう (arigatou). ¡Me encanta ayudarte! 🌸';
+      } else if (lowerMsg.includes('adios') || lowerMsg.includes('bye')) {
+        response = '¡さようなら (sayounara)! 😸 ¡Vuelve pronto! Recuerda practicar. ¡Gambatte! (¡Ánimo!) 🌸💪';
+      } else if (lowerMsg.includes('juego')) {
+        response = '¡LOS JUEGOS! 🎮 Mi favorito. Memoria, Quiz, Combinación, Escucha, Velocidad, Escritura. ¡Diviértete GANANDO PUNTOS! 🏆';
+      } else if (lowerMsg.includes('diccionario') || lowerMsg.includes('palabras')) {
+        response = '¡Tu mejor amigo! 📖 Saludos, números, colores, animales, comida, familia. ¡Haz clic en cada palabra para escucharla! 🔊';
+      } else if (lowerMsg.includes('pronunciacion') || lowerMsg.includes('sonido')) {
+        response = '¡Clave importante! 🔑 En japonés: A(ah), I(ii), U(uu), E(eh), O(oh). ¡Haz clic para escucharme hablar! Me encanta tu interés. 😸';
+      } else if (lowerMsg.includes('japon') || lowerMsg.includes('japón')) {
+        response = '¡JAPÓN! 🗾 Mi amor. Castillos, tecnología, comida, gente amable. Cuando aprendas, ¡DEBES visitarlo! Es mágico. 🌸✨';
+      } else if (lowerMsg.includes('miedo') || lowerMsg.includes('difícil')) {
+        response = '¿Miedo? ¡Normal! 😺 El japonés no muerde (bueno, ¡el kanji a veces jiji!). Un paso a la vez. Yo estoy contigo. ¡TÚ PUEDES! 💕✨';
+      } else if (lowerMsg.includes('motivacion') || lowerMsg.includes('cansado')) {
+        response = '¡ESCÚCHAME! 💪 No importa los errores hoy. Cada carácter es VICTORIA. Eres increíble. YO CREO EN TI. ¡Gambatte kudasai! 🌸';
+      } else if (lowerMsg.includes('amigo')) {
+        response = '¡Los amigos son LO MEJOR! 👥 Agrega amigos y juega. Competir es ¡MUY motivador! ¡Juntos somos INVENCIBLES! 🌸🎮';
+      } else if (lowerMsg.includes('perfil') || lowerMsg.includes('edad')) {
+        response = '¡Tu perfil es especial! 🎯 Nombre, edad, país, género... ¡Todo te hace ÚNICO! Eres parte de nuestra comunidad. ¡Bienvenido! 🌍💖';
+      } else {
+        response = '¡Nyaa! 🐱 Pregúntame sobre: hiragana, katakana, kanji, juegos, diccionario, pronunciación, Japón, motivación, amigos... ¡O simplemente charla conmigo! 💬';
+      }
+      
+      setTimeout(() => {
+        container.innerHTML += `
+          <div class="message-bubble flex gap-3 mb-4">
+            <div class="bg-pink-100 rounded-full p-2 h-fit">🐱</div>
+            <div class="bg-white rounded-2xl rounded-tl-none p-4 shadow-sm max-w-[80%]">
+              <p class="text-gray-700">${response}</p>
+            </div>
+          </div>
+        `;
+        container.scrollTop = container.scrollHeight;
+      }, 500 + Math.random() * 500);
+      
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // ============ PROFILE MANAGEMENT ============
+    function openProfileModal() {
+      if (!currentUser) return;
+      
+      document.getElementById('profile-modal').classList.remove('hidden');
+      
+      // Load current data
+      document.getElementById('profile-username').value = currentUser.username || '';
+      document.getElementById('profile-fullname').value = currentUser.full_name || '';
+      document.getElementById('profile-age').value = currentUser.age || '';
+      document.getElementById('profile-gender').value = currentUser.gender || '';
+      document.getElementById('profile-country').value = currentUser.country || '';
+      document.getElementById('profile-email').value = currentUser.email || '';
+      document.getElementById('profile-bio').value = currentUser.bio || '';
+      document.getElementById('profile-score').textContent = currentUser.score || 0;
+      document.getElementById('profile-avatar').textContent = currentUser.avatar || '🐱';
+      document.getElementById('profile-user-id').textContent = currentUser.user_id || '-';
+      
+      // Format date
+      if (currentUser.createdAt) {
+        const date = new Date(currentUser.createdAt);
+        document.getElementById('profile-date').textContent = date.toLocaleDateString('es-ES');
+      }
+      
+      // Display profile image if exists
+      if (currentUser.profileImage) {
+        document.getElementById('profile-image-preview').innerHTML = `
+          <img src="${currentUser.profileImage}" alt="Foto de perfil" class="w-full rounded-xl shadow-md max-h-48 object-cover">
+        `;
+      } else {
+        document.getElementById('profile-image-preview').innerHTML = '';
+      }
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+      document.getElementById('profile-message').classList.add('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const imageInput = document.getElementById('profile-image');
+      if (imageInput) {
+        imageInput.addEventListener('change', handleProfileImageUpload);
+      }
+    });
+
+    function handleProfileImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      // Validate file size (5MB max)
+      if (file.size > 5 * 1024 * 1024) {
+        showProfileMessage('La imagen es muy grande. Máximo 5MB', 'error');
+        return;
+      }
+      
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        showProfileMessage('Por favor selecciona una imagen válida', 'error');
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const imageData = event.target.result;
+        
+        // Display preview
+        document.getElementById('profile-image-preview').innerHTML = `
+          <img src="${imageData}" alt="Vista previa" class="w-full rounded-xl shadow-md max-h-48 object-cover">
+          <p class="text-xs text-green-600 mt-2">✓ Imagen lista para guardar</p>
+        `;
+        
+        // Store temporarily for saving
+        currentUser.profileImageTemp = imageData;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveProfile() {
+      if (!currentUser) return;
+      
+      // Update user data
+      currentUser.full_name = document.getElementById('profile-fullname').value.trim();
+      currentUser.age = document.getElementById('profile-age').value;
+      currentUser.gender = document.getElementById('profile-gender').value;
+      currentUser.country = document.getElementById('profile-country').value.trim();
+      currentUser.bio = document.getElementById('profile-bio').value.trim();
+      
+      // Save profile image if uploaded
+      if (currentUser.profileImageTemp) {
+        currentUser.profileImage = currentUser.profileImageTemp;
+        delete currentUser.profileImageTemp;
+      }
+      
+      // Save to backend
+      if (window.dataSdk) {
+        const result = await window.dataSdk.update(currentUser);
+        if (!result.isOk) {
+          showProfileMessage('Error al guardar los cambios', 'error');
+          return;
+        }
+      }
+      
+      showProfileMessage('¡Perfil actualizado correctamente! 🎉', 'success');
+      setTimeout(() => {
+        closeProfileModal();
+        updateUserProfile();
+      }, 1500);
+    }
+
+    function showProfileMessage(message, type) {
+      const msgEl = document.getElementById('profile-message');
+      msgEl.textContent = message;
+      msgEl.className = `mt-4 text-center p-3 rounded-xl ${type === 'error' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`;
+      msgEl.classList.remove('hidden');
+    }
+
+    function copyUserId() {
+      const userId = currentUser?.user_id;
+      if (!userId) return;
+      
+      navigator.clipboard.writeText(userId).then(() => {
+        showProfileMessage('¡ID copiado al portapapeles! 📋', 'success');
+        setTimeout(() => document.getElementById('profile-message').classList.add('hidden'), 2000);
+      });
+    }
+
+    // ============ FRIENDS MODE & CHALLENGES ============
+    function switchFriendsMode(mode) {
+      friendModeActive = mode;
+      
+      // Update buttons
+      document.querySelectorAll('.friends-mode-btn').forEach(btn => {
+        btn.classList.remove('bg-pink-500', 'text-white');
+        btn.classList.add('bg-pink-100', 'text-pink-600', 'hover:bg-pink-200');
+      });
+      
+      const activeBtn = document.querySelector(`[data-mode="${mode}"]`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-pink-100', 'text-pink-600', 'hover:bg-pink-200');
+        activeBtn.classList.add('bg-pink-500', 'text-white');
+      }
+      
+      // Toggle views
+      document.getElementById('add-friend-mode').classList.toggle('hidden', mode !== 'add');
+      document.getElementById('challenge-mode').classList.toggle('hidden', mode !== 'challenge');
+      
+      if (mode === 'challenge') {
+        renderChallenges();
+      }
+    }
+
+    function renderChallenges() {
+      const challengeSearch = document.getElementById('challenge-search');
+      const searchTerm = challengeSearch?.value.toLowerCase() || '';
+      
+      let results = [];
+      
+      if (searchTerm) {
+        results = users.filter(u => 
+          (u.username.toLowerCase().includes(searchTerm) || 
+           u.user_id.toLowerCase().includes(searchTerm)) && 
+          u.id !== currentUser?.id
+        );
+      }
+      
+      const resultsContainer = document.getElementById('challenge-results');
+      
+      if (searchTerm && results.length === 0) {
+        resultsContainer.innerHTML = '<p class="text-gray-500 text-center py-4">No se encontraron usuarios</p>';
+        return;
+      }
+      
+      if (searchTerm) {
+        resultsContainer.innerHTML = results.map(user => `
+          <div class="bg-gradient-to-r from-pink-50 to-purple-50 p-4 rounded-xl">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">${user.avatar}</span>
+                <div>
+                  <p class="font-bold text-gray-800">${user.username}</p>
+                  <p class="text-xs text-gray-600">ID: ${user.user_id}</p>
+                  <p class="text-xs text-gray-500 mt-1">⭐ ${user.score || 0} puntos</p>
+                </div>
+              </div>
+              <button onclick="sendChallenge('${user.id}')" class="px-4 py-2 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all">
+                ⚔️ Retar
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        resultsContainer.innerHTML = '<p class="text-gray-500 text-center py-2">Busca por nombre o ID de usuario</p>';
+      }
+    }
+
+    async function sendChallenge(targetUserId) {
+      if (!currentUser) return;
+      
+      const target = users.find(u => u.id === targetUserId);
+      if (!target) return;
+      
+      const challenge = {
+        id: Date.now().toString(),
+        from: currentUser.id,
+        fromName: currentUser.username,
+        fromAvatar: currentUser.avatar,
+        to: targetUserId,
+        toName: target.username,
+        toAvatar: target.avatar,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+      
+      // Add to sent challenges
+      const sentIds = currentUser.challenges_sent ? currentUser.challenges_sent.split(',') : [];
+      sentIds.push(challenge.id);
+      currentUser.challenges_sent = sentIds.join(',');
+      
+      // Add to target's received challenges
+      const receivedIds = target.challenges_received ? target.challenges_received.split(',') : [];
+      receivedIds.push(challenge.id);
+      target.challenges_received = receivedIds.join(',');
+      
+      // Store challenge data
+      if (!window.challengesData) window.challengesData = {};
+      window.challengesData[challenge.id] = challenge;
+      
+      // Update in database
+      if (window.dataSdk) {
+        await window.dataSdk.update(currentUser);
+        await window.dataSdk.update(target);
+      }
+      
+      // Show confirmation
+      const msgEl = document.getElementById('challenge-results');
+      msgEl.innerHTML = `
+        <div class="bg-green-100 text-green-700 p-4 rounded-xl text-center font-bold">
+          ¡Reto enviado a ${target.username}! ⚔️
+        </div>
+      `;
+      
+      setTimeout(() => {
+        document.getElementById('challenge-search').value = '';
+        renderChallenges();
+      }, 2000);
+    }
+
+    function renderFriendsListWithChallenges() {
+      renderFriendsList();
+      renderChallengesList();
+    }
+
+    function renderChallengesList() {
+      if (!currentUser) return;
+      
+      // Render received challenges
+      const receivedIds = currentUser.challenges_received ? currentUser.challenges_received.split(',').filter(id => id) : [];
+      const receivedContainer = document.getElementById('challenges-received');
+      
+      if (receivedIds.length === 0) {
+        receivedContainer.innerHTML = '<p class="text-gray-500 text-center py-4">No tienes retos pendientes</p>';
+      } else {
+        receivedContainer.innerHTML = receivedIds.map(id => {
+          const challenge = window.challengesData?.[id];
+          if (!challenge) return '';
+          
+          return `
+            <div class="bg-pink-50 p-3 rounded-xl">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-2xl">${challenge.fromAvatar}</span>
+                <div class="flex-1">
+                  <p class="font-bold text-gray-800">${challenge.fromName}</p>
+                  <p class="text-xs text-gray-500">Te ha retado a un Quiz</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="acceptChallenge('${id}')" class="flex-1 px-3 py-1 bg-green-500 text-white rounded-lg text-sm font-bold hover:bg-green-600 transition-all">
+                  ✅ Aceptar
+                </button>
+                <button onclick="declineChallenge('${id}')" class="flex-1 px-3 py-1 bg-gray-300 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-400 transition-all">
+                  ❌ Rechazar
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      // Render sent challenges
+      const sentIds = currentUser.challenges_sent ? currentUser.challenges_sent.split(',').filter(id => id) : [];
+      const sentContainer = document.getElementById('challenges-sent');
+      
+      if (sentIds.length === 0) {
+        sentContainer.innerHTML = '<p class="text-gray-500 text-center py-4">No has enviado retos</p>';
+      } else {
+        sentContainer.innerHTML = sentIds.map(id => {
+          const challenge = window.challengesData?.[id];
+          if (!challenge) return '';
+          
+          return `
+            <div class="bg-purple-50 p-3 rounded-xl">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-2xl">${challenge.toAvatar}</span>
+                <div class="flex-1">
+                  <p class="font-bold text-gray-800">${challenge.toName}</p>
+                  <p class="text-xs text-gray-500">Estado: ${challenge.status === 'pending' ? '⏳ Pendiente' : challenge.status === 'accepted' ? '✅ Aceptado' : '❌ Rechazado'}</p>
+                </div>
+              </div>
+              ${challenge.status === 'pending' ? `
+                <button onclick="cancelChallenge('${id}')" class="w-full px-3 py-1 bg-gray-300 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-400 transition-all">
+                  Cancelar reto
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function acceptChallenge(challengeId) {
+      if (!window.challengesData || !window.challengesData[challengeId]) return;
+      
+      const challenge = window.challengesData[challengeId];
+      challenge.status = 'accepted';
+      
+      // Start challenge quiz
+      currentGame = 'challenge-quiz';
+      gameScore = 0;
+      document.getElementById('game-area').classList.remove('hidden');
+      document.getElementById('game-title').textContent = `⚔️ Reto de ${challenge.fromName}`;
+      document.getElementById('game-score').textContent = '0';
+      
+      initChallengeQuiz(challenge);
+    }
+
+    function declineChallenge(challengeId) {
+      if (!window.challengesData || !window.challengesData[challengeId]) return;
+      
+      const challenge = window.challengesData[challengeId];
+      challenge.status = 'declined';
+      
+      renderChallengesList();
+    }
+
+    function cancelChallenge(challengeId) {
+      if (!window.challengesData || !window.challengesData[challengeId]) return;
+      
+      delete window.challengesData[challengeId];
+      
+      // Remove from current user
+      if (currentUser) {
+        const sentIds = currentUser.challenges_sent?.split(',').filter(id => id !== challengeId) || [];
+        currentUser.challenges_sent = sentIds.join(',');
+      }
+      
+      renderChallengesList();
+    }
+
+    let challengeQuizCount = 0;
+    let challengeQuizCorrect = 0;
+
+    function initChallengeQuiz(challenge) {
+      challengeQuizCount = 0;
+      challengeQuizCorrect = 0;
+      nextChallengeQuestion(challenge);
+    }
+
+    function nextChallengeQuestion(challenge) {
+      if (challengeQuizCount >= 5) {
+        endChallengeQuiz(challenge);
+        return;
+      }
+      
+      const correct = hiraganaData[Math.floor(Math.random() * hiraganaData.length)];
+      const options = [correct];
+      
+      while (options.length < 4) {
+        const random = hiraganaData[Math.floor(Math.random() * hiraganaData.length)];
+        if (!options.find(o => o.romaji === random.romaji)) {
+          options.push(random);
+        }
+      }
+      
+      quizQuestion = correct;
+      const shuffled = options.sort(() => Math.random() - 0.5);
+      
+      const content = document.getElementById('game-content');
+      content.innerHTML = `
+        <div class="text-center">
+          <div class="flex justify-between mb-4">
+            <div class="flex-1">
+              <p class="text-xs text-pink-600">Tus puntos</p>
+              <p class="text-2xl font-bold text-pink-600">${challengeQuizCorrect}/${challengeQuizCount}</p>
+            </div>
+            <div class="flex-1">
+              <p class="text-xs text-purple-600">Pregunta</p>
+              <p class="text-2xl font-bold text-purple-600">${challengeQuizCount + 1}/5</p>
+            </div>
+          </div>
+          <div class="text-6xl mb-4">${correct.char}</div>
+          <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+            ${shuffled.map(opt => `
+              <button onclick="checkChallengeAnswer('${opt.romaji}', '${challenge.id}')" 
+                class="p-4 bg-pink-100 hover:bg-pink-200 rounded-xl font-bold text-lg transition-all">
+                ${opt.romaji}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkChallengeAnswer(answer, challengeId) {
+      challengeQuizCount++;
+      if (answer === quizQuestion.romaji) {
+        challengeQuizCorrect++;
+        addScore(10);
+      }
+      const challenge = window.challengesData?.[challengeId];
+      if (challenge) {
+        setTimeout(() => nextChallengeQuestion(challenge), 800);
+      }
+    }
+
+    function endChallengeQuiz(challenge) {
+      const content = document.getElementById('game-content');
+      const opponentScore = Math.floor(Math.random() * 5);
+      const won = challengeQuizCorrect > opponentScore;
+      
+      content.innerHTML = `
+        <div class="text-center">
+          <h3 class="text-2xl font-bold text-gray-800 mb-4">⚔️ Resultado del Reto</h3>
+          <div class="grid grid-cols-2 gap-4 mb-6 max-w-md mx-auto">
+            <div class="bg-pink-50 p-4 rounded-xl">
+              <p class="text-sm text-pink-600 mb-2">Tú</p>
+              <p class="text-4xl font-bold text-pink-600">${challengeQuizCorrect}</p>
+            </div>
+            <div class="bg-purple-50 p-4 rounded-xl">
+              <p class="text-sm text-purple-600 mb-2">${challenge.fromName}</p>
+              <p class="text-4xl font-bold text-purple-600">${opponentScore}</p>
+            </div>
+          </div>
+          ${won ? `
+            <div class="text-6xl mb-4">🎉</div>
+            <p class="text-xl font-bold text-green-600 mb-4">¡GANASTE! 🏆</p>
+          ` : opponentScore === challengeQuizCorrect ? `
+            <div class="text-6xl mb-4">🤝</div>
+            <p class="text-xl font-bold text-blue-600 mb-4">¡EMPATE!</p>
+          ` : `
+            <div class="text-6xl mb-4">😅</div>
+            <p class="text-xl font-bold text-gray-600 mb-4">Perdiste este reto</p>
+          `}
+          <button onclick="closeGame()" class="px-8 py-3 neko-gradient text-white font-bold rounded-xl hover:opacity-90 transition-all">
+            Volver a Retos
+          </button>
+        </div>
+      `;
+    }
+
+    // ============ INIT ============
+    window.challengesData = {};
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9da7f9103674b0ae',t:'MTc3MzIwNDk4OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
